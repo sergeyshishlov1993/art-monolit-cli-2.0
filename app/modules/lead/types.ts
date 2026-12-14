@@ -1,3 +1,5 @@
+import type { LeadAttribution } from '~/modules/common/composables/useUtm'
+
 export type LeadStatus = 'NEW' | 'IN_PROGRESS' | 'DONE' | 'CANCELED'
 
 export type LeadProductCategory = {
@@ -23,6 +25,9 @@ export type LeadResponse = {
     utmSource?: string | null
     utmMedium?: string | null
     utmCampaign?: string | null
+    utmContent?: string | null
+    entryPath?: string | null
+    city?: string | null
     status: LeadStatus
     adminComment?: string | null
     createdAt: string
@@ -38,18 +43,16 @@ export type LeadStats = {
     byUtm: { source: string; campaign: string | null; count: number }[]
 }
 
-export type CreateLeadPayload = {
+export type CreateLeadPayload = LeadAttribution & {
     name: string
     phone: string
     email?: string | null
     message?: string | null
     source?: string
-    pixel?: string | null
     productId?: string | null
     website?: string
-    utmSource?: string
-    utmMedium?: string
-    utmCampaign?: string
+    city?: string
+    analyticsConsent?: boolean
 }
 
 export type UpdateLeadPayload = {

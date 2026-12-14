@@ -4,6 +4,14 @@ import { useCategoryStore } from '~/modules/category/CategoryStore'
 import MobileContactBar from '~/modules/common/components/MobileContactBar.vue'
 
 const categoryStore = useCategoryStore()
+const route = useRoute()
+const { stores, select } = useCurrentStore()
+
+watch([() => route.query.city, stores], ([city, availableStores]) => {
+  if (typeof city === 'string' && availableStores.some(store => store.id === city)) {
+    select(city)
+  }
+}, { immediate: true })
 
 await categoryStore.fetchAll()
 

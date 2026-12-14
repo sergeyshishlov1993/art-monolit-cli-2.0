@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useLeadStore } from '~/modules/lead/LeadStore'
-import { trackEvent } from '~/modules/common/composables/useTrack'
 import { ROUTES } from '~/modules/common/constants/routes'
 import type { PortfolioWork } from '~/modules/portfolio/types'
 
@@ -38,7 +37,6 @@ watch(() => props.modelValue, (open) => {
     inquiryPhone.value = ''
     inquiryMessage.value = ''
     submitError.value = false
-    leadStore.reset()
   }
 })
 
@@ -64,7 +62,7 @@ async function submit() {
   submitError.value = false
 
   try {
-    await leadStore.submit({
+    const sent = await leadStore.submit({
       name: inquiryName.value.trim(),
       phone: inquiryPhone.value.trim(),
       message: inquiryMessage.value.trim()
@@ -72,19 +70,18 @@ async function submit() {
           : `Запит по роботі: ${workLabel.value}`,
       source: 'portfolio',
     })
+    if (!sent) return
   } catch {
     submitError.value = true
     return
   }
 
-  trackEvent('lead_submit', { source: 'portfolio' })
   close()
   await navigateTo({ path: ROUTES.THANKS, query: { from: 'portfolio' } })
 }
 
 function close() {
   emit('update:modelValue', false)
-  leadStore.reset()
 }
 </script>
 

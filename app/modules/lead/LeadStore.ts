@@ -8,7 +8,8 @@ import type {
     LeadsListResponse,
 } from './types'
 import { useLeadApi } from '~/modules/lead/LeadApi'
-import { getUtm } from '~/modules/common/composables/useUtm'
+import { getAttribution } from '~/modules/common/composables/useUtm'
+import { trackEvent } from '~/modules/common/composables/useTrack'
 
 type FetchAllOptions = {
     append?: boolean
@@ -17,8 +18,9 @@ type FetchAllOptions = {
 export const useLeadStore = defineStore('lead', () => {
     const api = useLeadApi()
 
+    const { consent } = useCookieConsent()
+    const { current } = useCurrentStore()
     const isSubmitting = ref(false)
-    const isSuccess = ref(false)
 
     const leads = ref<LeadResponse[]>([])
     const selectedLead = ref<LeadResponse | null>(null)
@@ -41,20 +43,28 @@ export const useLeadStore = defineStore('lead', () => {
         return page.value < totalPages.value
     })
 
-    async function submit(payload: CreateLeadPayload): Promise<void> {
+    async function submit(payload: CreateLeadPayload, productTitle?: string): Promise<boolean> {
+        if (isSubmitting.value) return false
+
         isSubmitting.value = true
+        const analyticsConsent = consent.value === 'granted'
 
         try {
-            // UTM додаються автоматично до заявок з будь-якої форми
-            await api.create({ ...getUtm(), ...payload })
-            isSuccess.value = true
+            const response = await api.create({
+                ...getAttribution(),
+                ...payload,
+                city: current.value.id,
+                analyticsConsent,
+            })
+
+            if ('id' in response && analyticsConsent && consent.value === 'granted') {
+                trackEvent('lead_submit', { source: payload.source, product: productTitle })
+            }
+
+            return true
         } finally {
             isSubmitting.value = false
         }
-    }
-
-    function reset(): void {
-        isSuccess.value = false
     }
 
     async function fetchAll(
@@ -164,7 +174,6 @@ export const useLeadStore = defineStore('lead', () => {
 
     return {
         isSubmitting,
-        isSuccess,
         leads,
         selectedLead,
         isLoading,
@@ -175,7 +184,6 @@ export const useLeadStore = defineStore('lead', () => {
         totalPages,
         hasMore,
         submit,
-        reset,
         fetchAll,
         fetchNextPage,
         resetList,

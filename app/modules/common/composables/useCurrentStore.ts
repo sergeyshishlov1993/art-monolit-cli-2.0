@@ -15,6 +15,7 @@ export function useCurrentStore() {
         sameSite: 'lax',
         default: () => null,
     })
+    const selectedId = useState('current-store-id', () => storeId.value)
     const chooserOpen = useState('store-chooser-open', () => false)
 
     const stores = computed<Store[]>(() => {
@@ -34,10 +35,11 @@ export function useCurrentStore() {
     const hasChoice = computed(() => stores.value.length > 1)
     const enabled = computed(() => hasChoice.value && (settingsStore.settings?.citySwitcherHeader ?? true))
     const modalEnabled = computed(() => hasChoice.value && (settingsStore.settings?.citySelectorModal ?? true))
-    const current = computed(() => stores.value.find((store) => store.id === storeId.value) ?? stores.value[0]!)
-    const needsChoice = computed(() => modalEnabled.value && !storeId.value)
+    const current = computed(() => stores.value.find((store) => store.id === selectedId.value) ?? stores.value[0]!)
+    const needsChoice = computed(() => modalEnabled.value && !selectedId.value)
 
     function select(id: string): void {
+        selectedId.value = id
         storeId.value = id
         chooserOpen.value = false
     }

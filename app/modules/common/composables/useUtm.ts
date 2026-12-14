@@ -1,40 +1,71 @@
-export interface UtmParams {
+export interface LeadAttribution {
     utmSource?: string
     utmMedium?: string
     utmCampaign?: string
+    utmContent?: string
+    entryPath?: string
+    pixel?: string
 }
 
 const STORAGE_KEY = 'utm'
-const QUERY_KEYS: Record<keyof UtmParams, string> = {
+// Метки текущей вкладки в памяти: без согласия ничего не пишем в браузер, но заявка их получает.
+let landingMemory: LeadAttribution = {}
+
+export function rememberLanding(landing: LeadAttribution): void {
+    landingMemory = landing
+}
+const QUERY_KEYS = {
     utmSource: 'utm_source',
     utmMedium: 'utm_medium',
     utmCampaign: 'utm_campaign',
-}
+    utmContent: 'utm_content',
+    pixel: 'pixel',
+} as const
 
-// Запам'ятовує UTM з посилання (на сесію), щоб заявка на будь-якій сторінці знала, з якої реклами прийшов клієнт
-export function captureUtm(query: Record<string, unknown>): void {
-    const found: UtmParams = {}
+export function landingAttribution(
+    query: Record<string, unknown>,
+    path: string,
+): LeadAttribution {
+    const attribution: LeadAttribution = { entryPath: path.slice(0, 255) }
 
-    for (const [field, key] of Object.entries(QUERY_KEYS) as [keyof UtmParams, string][]) {
+    for (const [field, key] of Object.entries(QUERY_KEYS) as [keyof typeof QUERY_KEYS, string][]) {
         const value = query[key]
-        if (typeof value === 'string' && value) found[field] = value.slice(0, 100)
+        if (typeof value !== 'string') continue
+
+        const label = value.trim()
+        if (label && !/[\p{Cc}]/u.test(label)) attribution[field] = label.slice(0, 100)
     }
 
-    if (!Object.keys(found).length) return
+    return attribution
+}
 
+export function saveAttribution(landing: LeadAttribution | null): void {
     try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(found))
+        if (!landing) {
+            sessionStorage.removeItem(STORAGE_KEY)
+            sessionStorage.removeItem('pixel')
+            return
+        }
+
+        const { entryPath, ...campaign } = landing
+        const previous = getAttribution()
+        const attribution = Object.keys(campaign).length
+            ? landing
+            : { entryPath, ...previous }
+
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(attribution))
     } catch {
-        // sessionStorage недоступний — UTM просто не збережеться
+        // Форма працює і без доступу до сховища браузера.
     }
 }
 
-export function getUtm(): UtmParams {
+export function getAttribution(): LeadAttribution {
     if (!import.meta.client) return {}
 
     try {
-        return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '{}') as UtmParams
+        const stored: LeadAttribution | null = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null')
+        return stored ?? landingMemory
     } catch {
-        return {}
+        return landingMemory
     }
 }

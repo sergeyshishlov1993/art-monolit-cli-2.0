@@ -4,6 +4,7 @@ import { XMarkIcon, PencilIcon, PhoneIcon, TrashIcon, ArrowTopRightOnSquareIcon 
 import { useLeadFormat } from '~/modules/lead/composables/useLeadFormat'
 import { useToast } from '~/modules/common/composables/useToast'
 import type { LeadResponse } from '~/modules/lead/types'
+import { useCurrentStore } from '~/modules/common/composables/useCurrentStore'
 
 const props = defineProps<{
   lead: LeadResponse | null
@@ -18,6 +19,10 @@ const emit = defineEmits<{
 
 const { formatDate, formatNumber, buildProductUrl } = useLeadFormat()
 const toast = useToast()
+const { stores } = useCurrentStore()
+const city = computed(() => stores.value.find(store => store.id === props.lead?.city)?.city || props.lead?.city)
+const campaignFields = ['utmSource', 'utmMedium', 'utmCampaign', 'utmContent'] as const
+const campaignLabels = ['UTM source', 'UTM medium', 'UTM campaign', 'UTM content']
 
 const editName = ref('')
 const editPhone = ref('')
@@ -182,9 +187,19 @@ watch(() => props.modelValue, (isOpen) => {
                 <span class="drawer__label">Джерело</span>
                 <span class="drawer__value">{{ SOURCE_LABELS[lead.source] || lead.source }}</span>
               </div>
-              <div class="drawer__field">
-                <span class="drawer__label">Реклама (UTM)</span>
-                <span class="drawer__value">{{ [lead.utmSource, lead.utmMedium, lead.utmCampaign].filter(Boolean).join(' / ') || '—' }}</span>
+              <div v-if="city" class="drawer__field">
+                <span class="drawer__label">Місто</span>
+                <span class="drawer__value">{{ city }}</span>
+              </div>
+              <template v-for="(field, index) in campaignFields" :key="field">
+                <div v-if="lead[field]" class="drawer__field">
+                  <span class="drawer__label">{{ campaignLabels[index] }}</span>
+                  <span class="drawer__value">{{ lead[field] }}</span>
+                </div>
+              </template>
+              <div v-if="lead.entryPath" class="drawer__field">
+                <span class="drawer__label">Сторінка входу</span>
+                <span class="drawer__value">{{ lead.entryPath }}</span>
               </div>
               <div class="drawer__field">
                 <span class="drawer__label">Піксель</span>

@@ -11,8 +11,8 @@ export function useLeadApi() {
     const { $api } = useApi()
 
     return {
-        create: (payload: CreateLeadPayload): Promise<LeadResponse> =>
-            $api<LeadResponse>('/leads', {
+        create: (payload: CreateLeadPayload): Promise<LeadResponse | { ok: true }> =>
+            $api<LeadResponse | { ok: true }>('/leads', {
                 method: 'POST',
                 body: payload,
             }),

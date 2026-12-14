@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { useLeadStore } from '~/modules/lead/LeadStore'
-import { usePixel } from '~/modules/common/composables/usePixel'
 import { useContacts } from '~/modules/common/composables/useContacts'
-import { trackEvent } from '~/modules/common/composables/useTrack'
 import { useWorkingStatus } from '~/modules/common/composables/useWorkingStatus'
 import { ROUTES } from '~/modules/common/constants/routes'
 
@@ -22,7 +20,6 @@ const emit = defineEmits<{
 }>()
 
 const leadStore = useLeadStore()
-const pixel = usePixel()
 
 const formName = ref('')
 const formPhone = ref('')
@@ -58,7 +55,6 @@ function resetForm() {
   formWebsite.value = ''
   submitted.value = false
   submitError.value = false
-  leadStore.reset()
 }
 
 async function handleSubmit() {
@@ -75,32 +71,24 @@ async function handleSubmit() {
       : formMessage.value.trim() || undefined
 
   try {
-    await leadStore.submit({
+    const sent = await leadStore.submit({
       name: formName.value.trim(),
       phone: formPhone.value.trim(),
       message,
       productId: props.productId || undefined,
       source: props.source,
-      pixel,
       website: formWebsite.value || undefined,
-    })
+    }, props.productTitle || undefined)
+    if (!sent) return
   } catch {
     submitError.value = true
     return
   }
 
-  if (leadStore.isSuccess) {
-    trackEvent('lead_submit', { source: props.source, product: props.productTitle || undefined })
-    resetForm()
-    emit('success')
-    // Окрема сторінка подяки: дає чітку ціль для реклами та аналітики
-    await navigateTo({ path: ROUTES.THANKS, query: { from: props.source } })
-  }
+  resetForm()
+  emit('success')
+  await navigateTo({ path: ROUTES.THANKS, query: { from: props.source } })
 }
-
-onUnmounted(() => {
-  leadStore.reset()
-})
 </script>
 
 <template>
