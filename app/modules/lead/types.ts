@@ -11,6 +11,7 @@ export type LeadProduct = {
     title: string
     slug: string
     category: LeadProductCategory
+    images?: { url: string }[]
 }
 
 export type LeadResponse = {

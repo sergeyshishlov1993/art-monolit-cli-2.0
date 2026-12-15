@@ -17,8 +17,7 @@ const { current, enabled, chooserOpen } = useCurrentStore()
   padding: 6px 8px;
   font: inherit;
   font-size: 13px;
-  /* шапка завжди темна, як і телефон у ній */
-  color: #ffffff;
+  color: var(--text-primary);
   background: none;
   border: none;
   cursor: pointer;

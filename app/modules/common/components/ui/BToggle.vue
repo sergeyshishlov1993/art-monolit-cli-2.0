@@ -50,7 +50,7 @@ const emit = defineEmits<{
   width: 40px;
   height: 22px;
   border-radius: 11px;
-  background: var(--border);
+  background: var(--border-hover);
   border: none;
   cursor: inherit;
   padding: 0;

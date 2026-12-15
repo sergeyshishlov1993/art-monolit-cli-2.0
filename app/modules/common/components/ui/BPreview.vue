@@ -31,9 +31,7 @@ const isZoomed = ref(false)
         @click="isZoomed = true"
       />
       <button v-if="props.removable" type="button" class="b-preview__remove" @click="emit('remove')">
-        <svg style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        <BIcon name="x-mark" size="sm" />
       </button>
     </div>
 

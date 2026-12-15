@@ -118,9 +118,7 @@ onBeforeUnmount(() => {
           class="b-upload__input"
           @change="onInput"
       >
-      <svg style="width: 32px; height: 32px; color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <path d="M12 16V4m0 0l-4 4m4-4l4 4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
+      <BIcon name="upload" size="xl" />
       <div class="b-upload__text">
         <span class="b-upload__action">Натисніть або перетягніть</span>
         <span class="b-upload__hint">{{ isImageAccept ? 'PNG, JPG, WEBP' : props.accept }} до {{ props.maxSize }} MB</span>
@@ -183,7 +181,7 @@ onBeforeUnmount(() => {
 
 .b-upload__zone--drag {
   border-color: var(--gold);
-  background: rgba(212, 175, 55, 0.05);
+  background: color-mix(in srgb, var(--gold) 5%, transparent);
 }
 
 .b-upload__zone--disabled {
@@ -219,7 +217,7 @@ onBeforeUnmount(() => {
 
 .b-upload__error {
   font-size: 12px;
-  color: #ef4444;
+  color: var(--error);
 }
 
 .b-upload__previews {
@@ -278,7 +276,7 @@ onBeforeUnmount(() => {
 }
 
 .b-upload__preview-remove:hover {
-  background: #ef4444;
+  background: var(--error);
 }
 
 .b-upload__preview-info {

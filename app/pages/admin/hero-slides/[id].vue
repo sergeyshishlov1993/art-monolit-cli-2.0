@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AdminSkeleton from '~/modules/admin/components/AdminSkeleton.vue'
 import { useHeroApi } from '~/modules/hero/HeroApi'
 import { ROUTES } from '~/modules/common/constants/routes'
 import AdminHeroSlideForm from '~/modules/admin/components/AdminHeroSlideForm.vue'
@@ -50,7 +51,7 @@ async function handleSave(data: Record<string, unknown>, photo: File | null) {
 </script>
 
 <template>
-  <div v-if="!slide" class="admin-loading">Завантаження...</div>
+  <AdminSkeleton v-if="!slide" variant="form" />
 
   <AdminHeroSlideForm
       v-else
@@ -63,14 +64,3 @@ async function handleSave(data: Record<string, unknown>, photo: File | null) {
       :on-save="handleSave"
   />
 </template>
-
-<style scoped>
-.admin-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 80px;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-</style>

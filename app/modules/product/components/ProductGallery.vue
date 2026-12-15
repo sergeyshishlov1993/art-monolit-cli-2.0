@@ -84,9 +84,7 @@ onUnmounted(() => {
           class="gallery__main-img"
       />
       <div class="gallery__zoom">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        <BIcon name="magnifying-glass-plus" size="inherit" />
       </div>
     </div>
 
@@ -106,15 +104,11 @@ onUnmounted(() => {
       <Transition name="lightbox-fade">
         <div v-if="lightboxOpen" class="gallery__lightbox" @click.self="closeLightbox">
           <button class="gallery__lightbox-close" @click="closeLightbox">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <BIcon name="close" size="inherit" />
           </button>
 
           <button class="gallery__lightbox-nav gallery__lightbox-nav--prev" @click="lightboxPrev">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M15.75 19.5L8.25 12l7.5-7.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <BIcon name="chevron-left" size="inherit" />
           </button>
 
           <div class="gallery__lightbox-content">
@@ -126,9 +120,7 @@ onUnmounted(() => {
           </div>
 
           <button class="gallery__lightbox-nav gallery__lightbox-nav--next" @click="lightboxNext">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M8.25 4.5l7.5 7.5-7.5 7.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <BIcon name="chevron-right" size="inherit" />
           </button>
 
           <div class="gallery__lightbox-counter">

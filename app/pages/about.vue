@@ -120,7 +120,7 @@ function closeInquiry() {
     </section>
 
     <section class="about-cta">
-      <div class="about-cta__inner">
+      <div class="about-cta__inner glass">
         <div class="about-cta__content">
           <h2 class="about-cta__title">Готові обговорити ваш проєкт?</h2>
           <p class="about-cta__text">
@@ -279,7 +279,7 @@ function closeInquiry() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(var(--gold-rgb, 181 155 75) / 0.1);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
   border-radius: 8px;
   color: var(--gold);
 }
@@ -328,14 +328,13 @@ function closeInquiry() {
 }
 
 .about-cta__inner {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 32px;
   padding: 40px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 16px;
 }
 
 .about-cta__title {

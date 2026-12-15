@@ -255,9 +255,7 @@ const badgeClass = computed(() => {
           class="product-card__btn"
           @click="emit('inquiry')"
       >
-        <svg class="product-card__btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-        </svg>
+        <BIcon name="chat" size="inherit" class="product-card__btn-icon" />
         <span>Дізнатись ціну</span>
       </button>
     </div>
@@ -344,7 +342,7 @@ const badgeClass = computed(() => {
 
 .product-card__footer {
   padding: 16px;
-  background: rgba(0, 0, 0, 0.04);
+  background: var(--bg-card);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -366,7 +364,7 @@ const badgeClass = computed(() => {
   border: none;
   border-radius: 6px;
   background: var(--gold);
-  color: #ffffff;
+  color: var(--on-gold);
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -374,12 +372,12 @@ const badgeClass = computed(() => {
   text-transform: uppercase;
   cursor: pointer;
   transition: all 0.3s;
-  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
+  box-shadow: 0 2px 8px rgba(201, 176, 55, 0.3);
 }
 
 .product-card__btn:hover {
   background: var(--gold-hover);
-  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.4);
+  box-shadow: 0 4px 16px rgba(201, 176, 55, 0.4);
 }
 
 .product-card__btn-icon {
@@ -398,8 +396,8 @@ const badgeClass = computed(() => {
   }
 
   .product-card__btn:hover {
-    background: #d4af37;
-    box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
+    background: var(--gold);
+    box-shadow: 0 2px 8px rgba(201, 176, 55, 0.3);
   }
 
   .product-card__image-wrap {

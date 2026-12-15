@@ -1,55 +1,81 @@
+/* Палітра CRM (CRM_ART_Monolit/src/assets/css/tailwind.css). Золото — акцент сайту; в адмінці його замінює колір тексту, див. admin.css */
 :root,
 .theme-dark {
+    color-scheme: dark;
+
     --gold: #C9B037;
     --gold-hover: #D9C24A;
+    --on-gold: #ffffff;
 
-    --bg-primary: #000000;
-    --bg-secondary: #0a0a0a;
-    --bg-card: #141414;
+    --bg-primary: #0b0c0e;
+    --bg-secondary: rgb(255 255 255 / 0.05);
+    --bg-card: #121316;
+    --popover: #141518;
 
-    --bg-input: #101010;
-    --bg-input-hover: #121212;
-    --bg-input-focus: #0f0f0f;
+    --bg-input: rgb(255 255 255 / 0.06);
 
-    --border: #2d2d2d;
-    --border-hover: #4a4a4a;
+    --border: rgb(255 255 255 / 0.1);
+    --border-hover: rgb(255 255 255 / 0.3);
 
-    --text-primary: #ffffff;
-    --text-secondary: #b6b6b6;
-    --text-muted: #6b6b6b;
-    --text-placeholder: #8a8a8a;
+    --text-primary: #f1f4f3;
+    --text-secondary: #b9bcc0;
+    --text-muted: #8e9196;
 
-    --overlay: rgba(0, 0, 0, 0.7);
-    --focus-ring: rgba(201, 176, 55, 0.35);
+    --overlay: rgb(0 0 0 / 0.7);
+    --backdrop: rgb(0 0 0 / 0.45);
 
-    --error: #e74c3c;
-    --success: #2ecc71;
+    --error: #ff4545;
+    --success: #3ddc5f;
+    --warning: #f5a524;
+    --info: #3b82f6;
+
+    --glass: rgb(22 23 27 / 0.42);
+    --glass-panel: rgb(22 23 27 / 0.55);
+    --glass-card: rgb(255 255 255 / 0.05);
+    --glass-border: rgb(255 255 255 / 0.06);
+    --glass-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8);
+    --glass-rim: rgb(255 255 255 / 0.45);
+    --glass-sheen: rgb(255 255 255 / 0.09);
 }
 
-
 .theme-light {
+    color-scheme: light;
+
     --gold: #96700A;
     --gold-hover: #7D5E08;
 
-    --bg-primary: #f5f3f0;
-    --bg-secondary: #ebe8e4;
+    --bg-primary: #eaf1ee;
+    --bg-secondary: rgb(15 21 19 / 0.05);
     --bg-card: #ffffff;
+    --popover: #ffffff;
 
-    --bg-input: #ffffff;
-    --bg-input-hover: #fdfcfb;
-    --bg-input-focus: #ffffff;
+    --bg-input: rgb(255 255 255 / 0.6);
 
-    --border: #d8d4cf;
-    --border-hover: #a09a92;
+    --border: rgb(15 21 19 / 0.12);
+    --border-hover: rgb(15 21 19 / 0.35);
 
-    --text-primary: #1a1a1a;
-    --text-secondary: #4a4540;
-    --text-muted: #7a756e;
-    --text-placeholder: #9a958e;
+    --text-primary: #0f1513;
+    --text-secondary: #3a4441;
+    --text-muted: #56615d;
 
-    --overlay: rgba(0, 0, 0, 0.4);
-    --focus-ring: rgba(150, 112, 10, 0.25);
+    --overlay: rgb(0 0 0 / 0.4);
+    --backdrop: rgb(30 36 42 / 0.22);
 
-    --error: #c0392b;
-    --success: #27ae60;
+    --error: #dc2626;
+    --success: #15803d;
+    --warning: #c2650a;
+    --info: #2563eb;
+
+    --glass: rgb(255 255 255 / 0.4);
+    --glass-panel: rgb(255 255 255 / 0.72);
+    --glass-card: rgb(255 255 255 / 0.45);
+    --glass-border: rgb(255 255 255 / 0.35);
+    --glass-shadow: 0 30px 70px -30px rgb(30 36 42 / 0.45);
+    --glass-rim: rgb(255 255 255 / 1);
+    --glass-sheen: rgb(255 255 255 / 0.5);
+}
+
+:root {
+    --surface: var(--bg-card);
+    --surface-secondary: var(--bg-secondary);
 }

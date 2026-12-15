@@ -24,7 +24,7 @@ function toggle() {
   <label class="b-checkbox" :class="props.disabled ? 'b-checkbox--disabled' : ''" @click.prevent="toggle">
     <span class="b-checkbox__box" :class="props.modelValue ? 'b-checkbox__box--checked' : ''">
       <svg v-if="props.modelValue" viewBox="0 0 12 12" fill="none" style="width: 10px; height: 10px;">
-        <path d="M2 6l3 3 5-6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M2 6l3 3 5-6" stroke="var(--on-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
     </span>
     <span v-if="props.label" class="b-checkbox__label">{{ props.label }}</span>
@@ -49,7 +49,7 @@ function toggle() {
   width: 18px;
   height: 18px;
   border-radius: 2px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-hover);
   display: flex;
   align-items: center;
   justify-content: center;

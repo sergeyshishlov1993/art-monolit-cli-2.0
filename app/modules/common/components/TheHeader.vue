@@ -52,7 +52,7 @@ function toggleDropdown(label: string) {
 </script>
 
 <template>
-  <header class="header">
+  <header class="header glass glass--dense glass--bar">
     <div class="header__inner">
       <NuxtLink :to="ROUTES.HOME" class="header__brand">
         <BIconLogo class="header__logo" />
@@ -69,9 +69,7 @@ function toggleDropdown(label: string) {
                 @click="toggleDropdown(item.label)"
             >
               {{ item.label }}
-              <svg class="header__chevron" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-              </svg>
+              <BIcon class="header__chevron" name="chevron-down" size="inherit" />
             </button>
             <Transition name="dropdown">
               <div v-if="openDropdown === item.label" class="header__dropdown-menu">
@@ -103,9 +101,7 @@ function toggleDropdown(label: string) {
       <HeaderSearch />
 
       <a :href="siteContacts.PHONE_1_HREF" class="header__phone">
-        <svg class="header__phone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
-        </svg>
+        <BIcon class="header__phone-icon" name="phone" size="inherit" />
         {{ siteContacts.PHONE_1 }}
       </a>
 
@@ -118,12 +114,8 @@ function toggleDropdown(label: string) {
       </div>
 
       <button type="button" class="header__burger" @click="isMobileOpen = !isMobileOpen">
-        <svg v-if="!isMobileOpen" class="header__burger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
-        </svg>
-        <svg v-else class="header__burger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
-        </svg>
+        <BIcon v-if="!isMobileOpen" class="header__burger-icon" name="bars-3" size="inherit" />
+        <BIcon v-else class="header__burger-icon" name="x-mark" size="inherit" />
       </button>
     </div>
 
@@ -166,8 +158,7 @@ function toggleDropdown(label: string) {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: #111111;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-width: 0 0 1px;
 }
 
 .header__inner {
@@ -219,7 +210,7 @@ function toggleDropdown(label: string) {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
   text-decoration: none;
   background: none;
   border: none;
@@ -262,10 +253,10 @@ function toggleDropdown(label: string) {
   top: 100%;
   left: 0;
   min-width: 200px;
-  background: #1a1a1a;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--popover);
+  border: 1px solid var(--border);
   border-radius: 2px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   padding: 4px 0;
   margin-top: 4px;
 }
@@ -274,19 +265,19 @@ function toggleDropdown(label: string) {
   display: block;
   padding: 10px 16px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--text-secondary);
   text-decoration: none;
   transition: all 0.15s;
 }
 
 .header__dropdown-item:hover {
   color: var(--gold);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--bg-secondary);
 }
 
 .header__dropdown-item--active {
   color: var(--gold);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-secondary);
 }
 
 .header__phone {
@@ -295,7 +286,7 @@ function toggleDropdown(label: string) {
   gap: 8px;
   font-size: 14px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
   text-decoration: none;
   white-space: nowrap;
   transition: color 0.2s;
@@ -326,7 +317,7 @@ function toggleDropdown(label: string) {
   display: none;
   background: none;
   border: none;
-  color: #ffffff;
+  color: var(--text-primary);
   cursor: pointer;
   padding: 4px;
 }
@@ -340,8 +331,7 @@ function toggleDropdown(label: string) {
   display: none;
   flex-direction: column;
   padding: 8px 24px 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: #111111;
+  border-top: 1px solid var(--border);
 }
 
 .header__mobile-link {
@@ -349,11 +339,11 @@ function toggleDropdown(label: string) {
   padding: 12px 0;
   font-size: 14px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
   text-decoration: none;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border);
   transition: color 0.2s;
 }
 

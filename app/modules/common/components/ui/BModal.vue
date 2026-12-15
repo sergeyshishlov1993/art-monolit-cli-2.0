@@ -29,13 +29,11 @@ function onBackdrop() {
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="props.modelValue" class="b-modal__backdrop" @click.self="onBackdrop">
-        <div class="b-modal" :class="`b-modal--${props.size}`">
+        <div class="b-modal glass glass--panel" :class="`b-modal--${props.size}`">
           <div class="b-modal__header">
             <h3 class="b-modal__title">{{ props.title }}</h3>
             <button type="button" class="b-modal__close" @click="close">
-              <svg style="width: 20px; height: 20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+              <BIcon name="x-mark" size="lg" />
             </button>
           </div>
           <div class="b-modal__body">
@@ -54,23 +52,21 @@ function onBackdrop() {
 .b-modal__backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 1100;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--overlay);
+  background: var(--backdrop);
   padding: 20px;
 }
 
 .b-modal {
-  background: var(--bg-primary);
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  position: relative;
+  border-radius: 24px;
   width: 100%;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
 }
 
 .b-modal--sm { max-width: 400px; }
@@ -125,21 +121,23 @@ function onBackdrop() {
 
 .modal-enter-active,
 .modal-leave-active {
-  transition: opacity 0.2s;
+  transition: background-color 0.2s;
 }
 
 .modal-enter-active .b-modal,
 .modal-leave-active .b-modal {
-  transition: transform 0.2s;
+  transition: transform 0.2s, opacity 0.2s;
 }
 
+/* opacity на підкладці вимкнула б розмиття скла на час анімації */
 .modal-enter-from,
 .modal-leave-to {
-  opacity: 0;
+  background-color: transparent;
 }
 
 .modal-enter-from .b-modal,
 .modal-leave-to .b-modal {
+  opacity: 0;
   transform: scale(0.95) translateY(10px);
 }
 </style>

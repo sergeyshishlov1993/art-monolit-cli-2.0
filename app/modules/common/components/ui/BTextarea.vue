@@ -52,7 +52,7 @@ const emit = defineEmits<{
   background: var(--bg-input);
   border: 1px solid var(--border);
   color: var(--text-primary);
-  border-radius: 2px;
+  border-radius: var(--radius-control, 2px);
   padding: 10px 14px;
   font-size: 14px;
   outline: none;
@@ -65,7 +65,7 @@ const emit = defineEmits<{
   border-color: var(--gold);
 }
 .b-field--error {
-  border-color: #ef4444;
+  border-color: var(--error);
 }
 .b-field:disabled {
   opacity: 0.4;

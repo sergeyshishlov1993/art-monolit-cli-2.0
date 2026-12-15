@@ -99,7 +99,7 @@ function closeInquiry() {
         </div>
 
         <div class="contacts-block contacts-block--cta">
-          <div class="contacts-cta">
+          <div class="contacts-cta glass">
             <div class="contacts-cta__text">
               <h3 class="contacts-cta__title">Маєте запитання?</h3>
               <p class="contacts-cta__sub">Залиште заявку і ми зв'яжемося з вами протягом 30 хвилин</p>
@@ -313,14 +313,13 @@ function closeInquiry() {
 }
 
 .contacts-cta {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
   padding: 24px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 16px;
 }
 
 .contacts-cta__title {

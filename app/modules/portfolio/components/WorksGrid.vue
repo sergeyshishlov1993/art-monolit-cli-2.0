@@ -201,8 +201,11 @@ function handleLoadMore() {
     </template>
 
     <div v-if="hasMore && works.length > 0" ref="loadMoreTrigger" class="works-grid__trigger">
-      <div v-if="isLoadingMore" class="works-grid__loading">
-        Завантаження...
+      <div v-if="isLoadingMore" class="works-grid" aria-busy="true">
+        <div v-for="n in 3" :key="n" class="works-grid__skeleton">
+          <BSkeleton aspect="3 / 4" radius="0" />
+          <BSkeleton height="16px" radius="6px" width="70%" />
+        </div>
       </div>
     </div>
 
@@ -281,14 +284,8 @@ function handleLoadMore() {
 }
 
 .works-grid__trigger {
-  height: 40px;
-}
-
-.works-grid__loading {
-  text-align: center;
-  padding: 32px 0;
-  font-size: 14px;
-  color: var(--text-muted);
+  min-height: 40px;
+  padding-top: 20px;
 }
 
 @media (max-width: 1024px) {

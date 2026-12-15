@@ -1,3 +1,5 @@
+import Icons from 'unplugin-icons/vite'
+
 export default defineNuxtConfig({
     compatibilityDate: '2025-05-15',
     future: { compatibilityVersion: 4 },
@@ -13,6 +15,7 @@ export default defineNuxtConfig({
         '~/assets/css/themes.css',
         '~/assets/css/admin.css',
     ],
+    vite: { plugins: [Icons({ compiler: 'vue3' })] },
     components: [
         { path: '~/modules/common/components', pathPrefix: false },
     ],

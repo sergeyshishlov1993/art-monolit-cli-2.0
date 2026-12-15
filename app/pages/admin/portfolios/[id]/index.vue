@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AdminSkeleton from '~/modules/admin/components/AdminSkeleton.vue'
 import { usePortfolioApi } from '~/modules/portfolio/PortfolioApi'
 import { useToast } from '~/modules/common/composables/useToast'
 import { ROUTES } from '~/modules/common/constants/routes'
@@ -111,7 +112,7 @@ onMounted(fetchWork)
 </script>
 
 <template>
-  <div v-if="loading" class="admin-loading">Завантаження...</div>
+  <AdminSkeleton v-if="loading" variant="form" />
 
   <AdminPortfolioForm
       v-else-if="work"
@@ -128,14 +129,3 @@ onMounted(fetchWork)
       @delete="handleDelete"
   />
 </template>
-
-<style scoped>
-.admin-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 80px;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-</style>

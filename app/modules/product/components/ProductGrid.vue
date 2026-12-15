@@ -220,9 +220,11 @@ const contentStyle = computed(() => {
     </div>
 
     <div v-if="hasMore && hasProducts" ref="loadMoreTrigger" class="catalog-grid__trigger">
-      <div v-if="isLoadingMore" class="catalog-grid__loading">
-        <span class="catalog-grid__spinner" aria-hidden="true" />
-        Завантаження...
+      <div v-if="isLoadingMore" class="catalog-grid__items" aria-busy="true">
+        <div v-for="cardIndex in 3" :key="cardIndex" class="catalog-grid__card-skeleton">
+          <div class="catalog-grid__card-image shimmer" />
+          <div class="catalog-grid__card-title shimmer" />
+        </div>
       </div>
     </div>
 
@@ -370,17 +372,8 @@ const contentStyle = computed(() => {
 }
 
 .catalog-grid__trigger {
-  height: 40px;
-}
-
-.catalog-grid__loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 32px 0;
-  font-size: 14px;
-  color: var(--text-muted);
+  min-height: 40px;
+  padding-top: 20px;
 }
 
 .shimmer {
@@ -396,7 +389,7 @@ const contentStyle = computed(() => {
   background: linear-gradient(
       90deg,
       transparent 0%,
-      rgb(255 255 255 / 0.2) 50%,
+      color-mix(in srgb, var(--text-primary) 10%, transparent) 50%,
       transparent 100%
   );
   animation: shimmer 1.6s ease-in-out infinite;

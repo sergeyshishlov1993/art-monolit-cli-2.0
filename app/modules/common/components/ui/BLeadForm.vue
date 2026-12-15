@@ -167,7 +167,7 @@ async function handleSubmit() {
 .lead-form__error {
   margin: 0;
   font-size: 14px;
-  color: #d32f2f;
+  color: var(--error);
 }
 
 .lead-form__error a {

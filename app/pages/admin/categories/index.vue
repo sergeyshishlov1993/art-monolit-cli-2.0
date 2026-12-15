@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useSmoothLoading } from '~/modules/common/composables/useSmoothLoading'
+import AdminSkeleton from '~/modules/admin/components/AdminSkeleton.vue'
+import { useAdminCounts } from '~/modules/admin/composables/useAdminCounts'
 import { useCategoryStore } from '~/modules/category/CategoryStore'
 import type { Category } from '~/modules/category/types'
 import {useAuthStore} from '~/modules/auth/AuthStore'
@@ -6,7 +9,9 @@ import {useAuthStore} from '~/modules/auth/AuthStore'
 definePageMeta({ layout: 'admin' })
 
 const categoryStore = useCategoryStore()
+const { fetchCounts } = useAdminCounts()
 const loading = ref(true)
+const showSkeleton = useSmoothLoading(() => loading.value)
 const saving = ref(false)
 const editModal = ref(false)
 const deleteModal = ref(false)
@@ -15,9 +20,11 @@ const deletingId = ref('')
 const existingImageUrl = ref<string | null>(null)
 
 async function fetchCategories() {
-  loading.value = true
-  await categoryStore.fetchAll(true)
-  loading.value = false
+  try {
+    await categoryStore.fetchAll(true)
+  } finally {
+    loading.value = false
+  }
 }
 
 function openCreate() {
@@ -79,6 +86,7 @@ async function saveCategory() {
     }
 
     editModal.value = false
+    fetchCounts()
     await fetchCategories()
   } finally {
     saving.value = false
@@ -90,6 +98,7 @@ async function confirmDelete() {
   try {
     await categoryStore.remove(deletingId.value)
     deleteModal.value = false
+    fetchCounts()
     await fetchCategories()
   } finally {
     saving.value = false
@@ -119,12 +128,11 @@ onMounted(fetchCategories)
         </tr>
         </thead>
         <tbody>
-        <tr v-if="loading">
-          <td colspan="6" class="admin-table__empty">Завантаження...</td>
-        </tr>
+        <AdminSkeleton v-if="showSkeleton" variant="rows" :count="4" :cols="['thumb', 'title', 'bar', 'bar', 'badge', 'actions']" />
         <tr v-else-if="!categoryStore.categories.length">
           <td colspan="6" class="admin-table__empty">Категорій немає</td>
         </tr>
+        <template v-else>
         <tr v-for="cat in categoryStore.categories" :key="cat.id">
           <td>
             <img
@@ -152,13 +160,15 @@ onMounted(fetchCategories)
             </button>
           </td>
         </tr>
+        </template>
         </tbody>
       </table>
     </div>
 
     <div class="admin-cards">
-      <div v-if="loading" class="admin-cards__empty">Завантаження...</div>
+      <AdminSkeleton v-if="showSkeleton" variant="cards" :count="4" />
       <div v-else-if="!categoryStore.categories.length" class="admin-cards__empty">Категорій немає</div>
+      <template v-else>
       <div v-for="cat in categoryStore.categories" :key="cat.id" class="admin-card">
         <div class="admin-card__header">
           <div class="admin-card__header-left">
@@ -193,6 +203,7 @@ onMounted(fetchCategories)
           </button>
         </div>
       </div>
+      </template>
     </div>
 
     <BModal v-model="editModal" :title="editingCategory.id ? 'Редагувати категорію' : 'Нова категорія'">

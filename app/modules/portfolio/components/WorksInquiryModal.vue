@@ -127,6 +127,6 @@ function close() {
 .works-inquiry__error {
   margin: 0;
   font-size: 14px;
-  color: #d32f2f;
+  color: var(--error);
 }
 </style>

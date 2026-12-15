@@ -133,8 +133,7 @@ watch(() => route.fullPath, () => {
   align-items: center;
   justify-content: center;
   padding: 8px;
-  /* шапка завжди темна, як і телефон у ній */
-  color: #ffffff;
+  color: var(--text-primary);
   background: none;
   border: none;
   cursor: pointer;
@@ -151,7 +150,7 @@ watch(() => route.fullPath, () => {
   z-index: 200;
   width: min(360px, calc(100vw - 32px));
   padding: 12px;
-  background: var(--bg-card);
+  background: var(--popover);
   border: 1px solid var(--border);
   border-radius: 8px;
   box-shadow: 0 8px 32px rgb(0 0 0 / 0.25);

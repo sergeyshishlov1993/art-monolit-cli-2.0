@@ -23,27 +23,21 @@ const scheduleFormatted = computed(() => siteContacts.value.SCHEDULE
 
         <div class="contact__details">
           <div class="contact__detail">
-            <svg class="contact__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
-            </svg>
+            <BIcon class="contact__icon" name="phone" size="inherit" />
             <div>
               <span class="contact__detail-label">Телефон</span>
               <a :href="siteContacts.PHONE_1_HREF" class="contact__detail-value">{{ siteContacts.PHONE_1 }}</a>
             </div>
           </div>
           <div v-if="siteContacts.EMAIL" class="contact__detail">
-            <svg class="contact__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-            </svg>
+            <BIcon class="contact__icon" name="email" size="inherit" />
             <div>
               <span class="contact__detail-label">Email</span>
               <a :href="siteContacts.EMAIL_HREF" class="contact__detail-value">{{ siteContacts.EMAIL }}</a>
             </div>
           </div>
           <div class="contact__detail">
-            <svg class="contact__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+            <BIcon class="contact__icon" name="clock" size="inherit" />
             <div>
               <span class="contact__detail-label">Графік роботи</span>
               <span class="contact__detail-value">{{ scheduleFormatted }}</span>
@@ -52,7 +46,7 @@ const scheduleFormatted = computed(() => siteContacts.value.SCHEDULE
         </div>
       </div>
 
-      <div class="contact__form">
+      <div class="contact__form glass">
         <BLeadForm source="contact_page" />
       </div>
     </div>
@@ -135,9 +129,8 @@ a.contact__detail-value:hover {
 }
 
 .contact__form {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  position: relative;
+  border-radius: 16px;
   padding: 32px;
 }
 

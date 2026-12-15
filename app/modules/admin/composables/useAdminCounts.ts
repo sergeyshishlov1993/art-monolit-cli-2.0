@@ -1,55 +1,36 @@
-import { useCategoryStore } from '~/modules/category/CategoryStore'
-import { useProductStore } from '~/modules/product/ProductStore'
-import { usePortfolioStore } from '~/modules/portfolio/PortfolioStore'
-import { useLeadStore } from '~/modules/lead/LeadStore'
-import { useHeroStore } from '~/modules/hero/HeroStore'
+import { useCategoryApi } from '~/modules/category/CategoryApi'
+import { useProductApi } from '~/modules/product/ProductApi'
+import { usePortfolioApi } from '~/modules/portfolio/PortfolioApi'
+import { useLeadApi } from '~/modules/lead/LeadApi'
+import { useHeroApi } from '~/modules/hero/HeroApi'
 
-type AdminCounts = {
-    categories: ComputedRef<number>
-    products: ComputedRef<number>
-    portfolios: ComputedRef<number>
-    leads: ComputedRef<number>
-    heroSlides: ComputedRef<number>
-    isLoaded: Ref<boolean>
-    fetchCounts: () => Promise<void>
+type Counts = {
+    categories: number
+    products: number
+    portfolios: number
+    leads: number
+    heroSlides: number
 }
 
-export function useAdminCounts(): AdminCounts {
-    const categoryStore = useCategoryStore()
-    const productStore = useProductStore()
-    const portfolioStore = usePortfolioStore()
-    const leadStore = useLeadStore()
-    const heroStore = useHeroStore()
+// Лічильники мають власний стан: через stores запит з limit=1 затирав відкритий список
+export function useAdminCounts() {
+    const counts = useState<Partial<Counts>>('admin-counts', () => ({}))
 
-    const isLoaded = ref(false)
-
-    const categories = computed(() => categoryStore.categories.length)
-    const products = computed(() => productStore.totalCount)
-    const portfolios = computed(() => portfolioStore.totalCount)
-    const leads = computed(() => leadStore.total)
-    const heroSlides = computed(() => heroStore.slides.length)
+    const requests: Record<keyof Counts, () => Promise<number>> = {
+        categories: async () => (await useCategoryApi().getAll(true)).length,
+        products: async () => (await useProductApi().getAll({ all: true, limit: 1 })).total,
+        portfolios: async () => (await usePortfolioApi().getAll({ all: true, limit: 1 })).total,
+        leads: async () => (await useLeadApi().findAll({ limit: 1 })).total,
+        heroSlides: async () => (await useHeroApi().getAll({ all: true })).length,
+    }
 
     async function fetchCounts(): Promise<void> {
-        if (isLoaded.value) return
-
-        await Promise.all([
-            categoryStore.categories.length ? Promise.resolve() : categoryStore.fetchAll(true),
-            productStore.totalCount ? Promise.resolve() : productStore.fetchAll({ limit: 1 }),
-            portfolioStore.totalCount ? Promise.resolve() : portfolioStore.fetchAll({ limit: 1 }),
-            leadStore.total ? Promise.resolve() : leadStore.fetchAll({ limit: 1 }),
-            heroStore.slides.length ? Promise.resolve() : heroStore.fetchAll(true),
-        ])
-
-        isLoaded.value = true
+        const keys = Object.keys(requests) as (keyof Counts)[]
+        const results = await Promise.allSettled(keys.map(key => requests[key]()))
+        results.forEach((result, index) => {
+            if (result.status === 'fulfilled') counts.value[keys[index]!] = result.value
+        })
     }
 
-    return {
-        categories,
-        products,
-        portfolios,
-        leads,
-        heroSlides,
-        isLoaded,
-        fetchCounts,
-    }
+    return { counts, fetchCounts }
 }

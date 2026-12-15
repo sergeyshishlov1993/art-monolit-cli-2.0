@@ -105,7 +105,7 @@ function applyFilters() {
       </button>
     </div>
 
-    <div class="sidebar__body" :class="{ 'sidebar__body--open': isMobileOpen }">
+    <div class="sidebar__body glass" :class="{ 'sidebar__body--open': isMobileOpen }">
 
       <div v-if="visibleCategories.length" class="sidebar__section">
         <span class="sidebar__label">Категорія</span>
@@ -265,13 +265,12 @@ function applyFilters() {
 }
 
 .sidebar__body {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 24px;
   padding: 24px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 16px;
 }
 
 .sidebar__section {
@@ -378,7 +377,10 @@ function applyFilters() {
     z-index: 20;
     margin: 0 -24px;
     padding: 0 24px;
-    background: var(--bg-primary);
+    background: color-mix(in srgb, var(--popover) 78%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-radius: 16px;
     overflow: hidden;
   }
 
@@ -387,7 +389,7 @@ function applyFilters() {
     border: none;
     border-bottom: 1px solid var(--border);
     border-radius: 0;
-    background: var(--bg-primary);
+    background: none;
     padding: 14px 0;
   }
 
@@ -402,10 +404,20 @@ function applyFilters() {
   .sidebar__body {
     display: none;
     margin-top: 0;
-    border-top: none;
-    border-radius: 0 0 4px 4px;
     max-height: 70vh;
     overflow-y: auto;
+    /* скло вже дає сама .sidebar */
+    padding-inline: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .sidebar__body::before,
+  .sidebar__body::after {
+    display: none;
   }
 
   .sidebar__body--open {

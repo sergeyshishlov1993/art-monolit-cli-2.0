@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { useConfirm } from '~/modules/common/composables/useConfirm'
 import { useCategoryStore } from '~/modules/category/CategoryStore'
 import { useTargetGroupStore } from '~/modules/target-group/TargetGroupStore'
 import { useMaterialStore } from '~/modules/material/MaterialStore'
 import { useSlug } from '~/modules/common/composables/useSlug'
+
+const { confirmDelete } = useConfirm()
 
 interface ExistingImage {
   id: string
@@ -109,7 +112,8 @@ const canSubmit = computed(() => {
   return files.value.length > 0 || hasExistingVisible.value
 })
 
-function removeExistingPhoto() {
+async function removeExistingPhoto() {
+  if (!await confirmDelete('Фото буде видалено після збереження роботи.')) return
   deleteExistingPhoto.value = true
 }
 

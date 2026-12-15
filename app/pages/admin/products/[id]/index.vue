@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AdminSkeleton from '~/modules/admin/components/AdminSkeleton.vue'
 definePageMeta({ layout: 'admin' })
 
 const route = useRoute()
@@ -10,16 +11,5 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-loading">Перенаправлення...</div>
+  <AdminSkeleton variant="form" />
 </template>
-
-<style scoped>
-.admin-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 80px;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-</style>

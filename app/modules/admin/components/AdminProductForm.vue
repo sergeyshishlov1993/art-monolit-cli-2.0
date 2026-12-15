@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useConfirm } from '~/modules/common/composables/useConfirm'
 import type { Product } from '~/modules/product/types'
 import { useCategoryStore } from '~/modules/category/CategoryStore'
 import { useTargetGroupStore } from '~/modules/target-group/TargetGroupStore'
@@ -6,6 +7,8 @@ import { useMaterialStore } from '~/modules/material/MaterialStore'
 import { useSlug } from '~/modules/common/composables/useSlug'
 import { useToast } from '~/modules/common/composables/useToast'
 import type { ProductBadge } from '~/modules/product/types'
+
+const { confirmDelete } = useConfirm()
 
 interface SpecRow {
   key: string
@@ -235,6 +238,7 @@ async function saveEditTargetGroup() {
 }
 
 async function deleteTargetGroup(id: string) {
+  if (!await confirmDelete('Цільову групу буде видалено назавжди для всіх товарів.')) return
   targetGroupDeleting.value = id
   try {
     await targetGroupStore.remove(id)
@@ -283,6 +287,7 @@ async function saveEditMaterial() {
 }
 
 async function deleteMaterial(id: string) {
+  if (!await confirmDelete('Матеріал буде видалено назавжди для всіх товарів.')) return
   materialDeleting.value = id
   try {
     await materialStore.remove(id)
@@ -310,7 +315,8 @@ function removeSpec(index: number) {
   form.specs.splice(index, 1)
 }
 
-function removeExistingImage(imageId: string) {
+async function removeExistingImage(imageId: string) {
+  if (!await confirmDelete('Фото буде видалено після збереження товару.')) return
   existingImages.value = existingImages.value.filter(image => image.id !== imageId)
   deletedImageIds.value.push(imageId)
 }

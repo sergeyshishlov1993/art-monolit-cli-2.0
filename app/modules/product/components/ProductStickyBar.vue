@@ -11,7 +11,7 @@ defineEmits<{
 
 <template>
   <Transition name="sticky-fade">
-    <div v-if="visible" class="sticky-bar">
+    <div v-if="visible" class="sticky-bar glass glass--dense glass--bar">
       <div class="sticky-bar__inner">
         <span class="sticky-bar__title">{{ title }}</span>
         <BButton variant="primary" size="md" @click="$emit('inquiry')">
@@ -29,9 +29,7 @@ defineEmits<{
   left: 0;
   right: 0;
   z-index: 100;
-  background: var(--surface);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border);
+  border-width: 1px 0 0;
   padding: 16px 24px;
 }
 

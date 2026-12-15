@@ -29,7 +29,7 @@ defineEmits<{
 .bottom-cta {
   margin-top: 80px;
   padding: 56px 48px;
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
   border-radius: 16px;
   text-align: center;
   opacity: 0;

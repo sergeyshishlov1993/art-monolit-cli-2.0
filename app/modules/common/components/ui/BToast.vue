@@ -10,15 +10,11 @@ const { toasts } = useToast()
       <div
           v-for="toast in toasts"
           :key="toast.id"
-          class="toast"
+          class="toast glass glass--dense"
           :class="`toast--${toast.type}`"
       >
-        <svg v-if="toast.type === 'success'" class="toast__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <svg v-else class="toast__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        <BIcon v-if="toast.type === 'success'" class="toast__icon" name="check-circle" size="inherit" />
+        <BIcon v-else class="toast__icon" name="exclamation-circle" size="inherit" />
         <span class="toast__text">{{ toast.message }}</span>
       </div>
     </TransitionGroup>
@@ -46,19 +42,15 @@ const { toasts } = useToast()
   font-weight: 500;
   min-width: 280px;
   max-width: 420px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  position: relative;
 }
 
 .toast--success {
-  background: #1a3a1a;
-  border: 1px solid #2e7d32;
-  color: #a5d6a7;
+  color: var(--success);
 }
 
 .toast--error {
-  background: #3a1a1a;
-  border: 1px solid #c62828;
-  color: #ef9a9a;
+  color: var(--error);
 }
 
 .toast__icon {

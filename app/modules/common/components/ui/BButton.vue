@@ -49,7 +49,7 @@ const tag = computed(() => (props.to ? NuxtLink : 'button'))
   justify-content: center;
   gap: 8px;
   border: none;
-  border-radius: 2px;
+  border-radius: var(--radius-control, 2px);
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -85,7 +85,7 @@ const tag = computed(() => (props.to ? NuxtLink : 'button'))
 
 .b-btn--primary {
   background: var(--gold);
-  color: #fff;
+  color: var(--on-gold);
 }
 .b-btn--primary:hover:not(:disabled) {
   background: var(--gold-hover);
@@ -124,6 +124,6 @@ const tag = computed(() => (props.to ? NuxtLink : 'button'))
 }
 .b-btn--outline:hover:not(:disabled) {
   background: var(--gold);
-  color: #fff;
+  color: var(--on-gold);
 }
 </style>

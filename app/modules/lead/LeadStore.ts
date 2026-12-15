@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import type {
     CreateLeadPayload,
     UpdateLeadPayload,
@@ -10,10 +10,6 @@ import type {
 import { useLeadApi } from '~/modules/lead/LeadApi'
 import { getAttribution } from '~/modules/common/composables/useUtm'
 import { trackEvent } from '~/modules/common/composables/useTrack'
-
-type FetchAllOptions = {
-    append?: boolean
-}
 
 export const useLeadStore = defineStore('lead', () => {
     const api = useLeadApi()
@@ -26,22 +22,11 @@ export const useLeadStore = defineStore('lead', () => {
     const selectedLead = ref<LeadResponse | null>(null)
 
     const isLoading = ref(false)
-    const isLoadingMore = ref(false)
 
     const total = ref(0)
     const page = ref(1)
     const limit = ref(20)
     const totalPages = ref(0)
-
-    const currentFilters = ref<LeadFilters>({})
-
-    const hasMore = computed<boolean>(() => {
-        if (totalPages.value === 0) {
-            return false
-        }
-
-        return page.value < totalPages.value
-    })
 
     async function submit(payload: CreateLeadPayload, productTitle?: string): Promise<boolean> {
         if (isSubmitting.value) return false
@@ -69,25 +54,11 @@ export const useLeadStore = defineStore('lead', () => {
 
     async function fetchAll(
         filters: LeadFilters = {},
-        options: FetchAllOptions = {},
     ): Promise<LeadsListResponse> {
         const nextPage: number = filters.page ?? 1
         const nextLimit: number = filters.limit ?? limit.value
-        const append: boolean = options.append === true && nextPage > 1
 
-        currentFilters.value = {
-            status: filters.status,
-            source: filters.source,
-            search: filters.search,
-            page: nextPage,
-            limit: nextLimit,
-        }
-
-        if (append) {
-            isLoadingMore.value = true
-        } else {
-            isLoading.value = true
-        }
+        isLoading.value = true
 
         try {
             const response = await api.findAll({
@@ -96,9 +67,7 @@ export const useLeadStore = defineStore('lead', () => {
                 limit: nextLimit,
             })
 
-            leads.value = append
-                ? [...leads.value, ...response.items]
-                : response.items
+            leads.value = response.items
 
             total.value = response.total
             page.value = response.page
@@ -107,27 +76,8 @@ export const useLeadStore = defineStore('lead', () => {
 
             return response
         } finally {
-            if (append) {
-                isLoadingMore.value = false
-            } else {
-                isLoading.value = false
-            }
+            isLoading.value = false
         }
-    }
-
-    async function fetchNextPage(): Promise<void> {
-        if (isLoading.value || isLoadingMore.value || !hasMore.value) {
-            return
-        }
-
-        await fetchAll(
-            {
-                ...currentFilters.value,
-                page: page.value + 1,
-                limit: limit.value,
-            },
-            { append: true },
-        )
     }
 
     function resetList(): void {
@@ -177,15 +127,12 @@ export const useLeadStore = defineStore('lead', () => {
         leads,
         selectedLead,
         isLoading,
-        isLoadingMore,
         total,
         page,
         limit,
         totalPages,
-        hasMore,
         submit,
         fetchAll,
-        fetchNextPage,
         resetList,
         fetchById,
         update,

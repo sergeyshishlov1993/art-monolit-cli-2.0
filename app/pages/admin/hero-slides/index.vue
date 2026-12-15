@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useSmoothLoading } from '~/modules/common/composables/useSmoothLoading'
+import { useAdminCounts } from '~/modules/admin/composables/useAdminCounts'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHeroApi } from '~/modules/hero/HeroApi'
@@ -11,12 +13,13 @@ const router = useRouter()
 const heroApi = useHeroApi()
 
 const slides = ref<HeroSlide[]>([])
+const { fetchCounts } = useAdminCounts()
 const loading = ref(true)
+const showSkeleton = useSmoothLoading(() => loading.value)
 const deleteModal = ref(false)
 const slideToDelete = ref<HeroSlide | null>(null)
 
 async function fetchSlides() {
-  loading.value = true
   try {
     slides.value = await heroApi.getAll({ all: true })
   } finally {
@@ -34,6 +37,7 @@ async function handleDelete() {
   await heroApi.remove(slideToDelete.value.id)
   deleteModal.value = false
   slideToDelete.value = null
+  fetchCounts()
   await fetchSlides()
 }
 
@@ -69,7 +73,10 @@ onMounted(fetchSlides)
       </BButton>
     </div>
 
-    <div v-if="loading" class="admin-loading">Завантаження...</div>
+    <div v-if="showSkeleton" class="admin-slides" aria-busy="true">
+      <BSkeleton height="18px" width="260px" />
+      <BSkeleton v-for="n in 3" :key="n" height="142px" radius="16px" />
+    </div>
 
     <div v-else-if="!slides.length" class="admin-empty">
       Слайди ще не додані
@@ -77,7 +84,7 @@ onMounted(fetchSlides)
 
     <p v-else-if="slides.length > 1" class="admin-slides__hint">Перетягніть слайд, щоб змінити порядок</p>
 
-    <div v-if="!loading && slides.length" class="admin-slides">
+    <div v-if="!showSkeleton && slides.length" class="admin-slides">
       <div
           v-for="(slide, index) in slides"
           :key="slide.id"

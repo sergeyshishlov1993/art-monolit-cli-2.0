@@ -1,25 +1,24 @@
 <script setup lang="ts">
+import { useSmoothLoading } from '~/modules/common/composables/useSmoothLoading'
 import { useAdminCounts } from '~/modules/admin/composables/useAdminCounts'
-import { useLeadStore } from '~/modules/lead/LeadStore'
 import { useLeadApi } from '~/modules/lead/LeadApi'
 import { SOURCE_OPTIONS, STATUS_LABELS } from '~/modules/lead/constants'
 import type { LeadResponse, LeadStats } from '~/modules/lead/types'
 
 definePageMeta({ layout: 'admin' })
 
-const { categories, products, portfolios, leads: leadsCount, heroSlides } = useAdminCounts()
-const leadStore = useLeadStore()
+const { counts } = useAdminCounts()
 
 const recentLeads = ref<LeadResponse[]>([])
 const leadStats = ref<LeadStats | null>(null)
 const leadApi = useLeadApi()
 
 const stats = computed(() => [
-  { label: 'Товарів', value: products.value, icon: 'cube' },
-  { label: 'Категорій', value: categories.value, icon: 'rectangle-group' },
-  { label: 'Робіт', value: portfolios.value, icon: 'photo' },
-  { label: 'Слайдів', value: heroSlides.value, icon: 'sparkles' },
-  { label: 'Нових заявок', value: leadsCount.value, icon: 'envelope', accent: true },
+  { label: 'Товарів', value: counts.value.products, icon: 'cube' },
+  { label: 'Категорій', value: counts.value.categories, icon: 'rectangle-group' },
+  { label: 'Робіт', value: counts.value.portfolios, icon: 'photo' },
+  { label: 'Слайдів', value: counts.value.heroSlides, icon: 'sparkles' },
+  { label: 'Нових заявок', value: counts.value.leads, icon: 'inbox', accent: true },
 ])
 
 const statusMap: Record<string, string> = {
@@ -40,12 +39,18 @@ function formatDate(dateString: string): string {
   })
 }
 
-await useAsyncData('admin-dashboard', async (): Promise<null> => {
-  const response = await leadStore.fetchAll({ limit: 5, page: 1 })
-  recentLeads.value = response.items
-  leadStats.value = await leadApi.stats()
-  return null
-}, { server: false }) // токен адміна є лише в браузері, тож на сервері запити заявок падають з 401
+const loading = ref(true)
+const showSkeleton = useSmoothLoading(() => loading.value)
+
+onMounted(async () => {
+  try {
+    const [response, stats] = await Promise.all([leadApi.findAll({ limit: 5, page: 1 }), leadApi.stats()])
+    recentLeads.value = response.items
+    leadStats.value = stats
+  } finally {
+    loading.value = false
+  }
+})
 
 const maxDayCount = computed(() => Math.max(1, ...(leadStats.value?.byDay.map(day => day.count) ?? [0])))
 const maxUtmCount = computed(() => Math.max(1, ...(leadStats.value?.byUtm.map(item => item.count) ?? [0])))
@@ -80,13 +85,19 @@ function percent(count: number): number {
           <BIcon :name="stat.icon" size="md" />
         </div>
         <div class="dashboard__stat-info">
-          <span class="dashboard__stat-value">{{ stat.value }}</span>
+          <BSkeleton v-if="stat.value === undefined" height="30px" width="44px" />
+          <span v-else class="dashboard__stat-value">{{ stat.value }}</span>
           <span class="dashboard__stat-label">{{ stat.label }}</span>
         </div>
       </div>
     </div>
 
-    <div v-if="leadStats && leadStats.total" class="dashboard__charts">
+    <div v-if="showSkeleton" class="dashboard__charts" aria-busy="true">
+      <BSkeleton class="dashboard__section--wide" height="262px" radius="16px" />
+      <BSkeleton height="220px" radius="16px" />
+      <BSkeleton height="220px" radius="16px" />
+    </div>
+    <div v-else-if="leadStats && leadStats.total" class="dashboard__charts">
       <div class="dashboard__section dashboard__section--wide">
         <h2 class="dashboard__section-title">Заявки за 14 днів</h2>
         <div class="chart" role="img" :aria-label="`Заявки за 14 днів: ${leadStats.byDay.map(day => `${dayLabel(day.date)} — ${day.count}`).join(', ')}`">
@@ -138,7 +149,10 @@ function percent(count: number): number {
         <NuxtLink to="/admin/leads" class="dashboard__section-link">Усі заявки →</NuxtLink>
       </div>
 
-      <div v-if="!recentLeads.length" class="dashboard__empty">
+      <div v-if="showSkeleton" class="dashboard__skeleton">
+        <BSkeleton v-for="n in 5" :key="n" height="42px" radius="10px" />
+      </div>
+      <div v-else-if="!recentLeads.length" class="dashboard__empty">
         Заявок поки немає
       </div>
 
@@ -174,7 +188,7 @@ function percent(count: number): number {
         </table>
       </div>
 
-      <div v-if="recentLeads.length" class="dashboard__leads-cards">
+      <div v-if="!showSkeleton && recentLeads.length" class="dashboard__leads-cards">
         <div v-for="lead in recentLeads" :key="lead.id" class="dashboard__lead-card">
           <div class="dashboard__lead-card-header">
             <span class="dashboard__lead-card-name">{{ lead.name }}</span>
@@ -206,6 +220,12 @@ function percent(count: number): number {
 </template>
 
 <style scoped>
+.dashboard__skeleton {
+  display: grid;
+  gap: 16px;
+  padding: 8px 0;
+}
+
 .dashboard__title {
   margin: 0 0 24px;
   font-size: 24px;
@@ -246,7 +266,7 @@ function percent(count: number): number {
 }
 
 .dashboard__stat--accent .dashboard__stat-icon {
-  background: rgba(var(--gold-rgb, 181 155 75) / 0.1);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
   color: var(--gold);
 }
 
@@ -460,23 +480,23 @@ function percent(count: number): number {
 }
 
 .dashboard__status--new {
-  background: rgba(59 130 246 / 0.15);
-  color: #60a5fa;
+  background: color-mix(in srgb, var(--info) 16%, transparent);
+  color: var(--info);
 }
 
 .dashboard__status--in_progress {
-  background: rgba(251 191 36 / 0.15);
-  color: #fbbf24;
+  background: color-mix(in srgb, var(--warning) 16%, transparent);
+  color: var(--warning);
 }
 
 .dashboard__status--done {
-  background: rgba(34 197 94 / 0.15);
-  color: #22c55e;
+  background: color-mix(in srgb, var(--success) 16%, transparent);
+  color: var(--success);
 }
 
 .dashboard__status--canceled {
-  background: rgba(239 68 68 / 0.15);
-  color: #ef4444;
+  background: color-mix(in srgb, var(--error) 16%, transparent);
+  color: var(--error);
 }
 
 .dashboard__leads-cards {

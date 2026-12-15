@@ -27,7 +27,7 @@ export const STATUS_LABELS: Record<LeadStatus, { label: string; variant: string 
     NEW: { label: 'Нова', variant: 'blue' },
     IN_PROGRESS: { label: 'В роботі', variant: 'yellow' },
     DONE: { label: 'Виконана', variant: 'green' },
-    CANCELED: { label: 'Скасована', variant: 'gray' },
+    CANCELED: { label: 'Скасована', variant: 'red' },
 }
 
 export const SOURCE_OPTIONS: readonly { value: '' | LeadSource; label: string }[] = [
@@ -47,15 +47,5 @@ export const SOURCE_OPTIONS: readonly { value: '' | LeadSource; label: string }[
     { value: 'other', label: 'Інше' },
 ]
 
-export const SOURCE_LABELS: Record<LeadSource, string> = {
-    website: 'Сайт',
-    contact_page: 'Контакти',
-    product_card: 'Картка товару',
-    catalog: 'Каталог',
-    phone: 'Телефон',
-    telegram: 'Telegram',
-    viber: 'Viber',
-    instagram: 'Instagram',
-    referral: 'Рекомендація',
-    other: 'Інше',
-}
+export const sourceLabel = (source: string): string =>
+    SOURCE_OPTIONS.find(option => option.value === source)?.label ?? source

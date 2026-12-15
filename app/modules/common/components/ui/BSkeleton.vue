@@ -23,7 +23,7 @@ withDefaults(defineProps<{
   position: relative;
   display: block;
   overflow: hidden;
-  background: var(--bg-secondary);
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
 }
 
 .b-skeleton::after {
@@ -31,7 +31,7 @@ withDefaults(defineProps<{
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.2) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--text-primary) 10%, transparent) 50%, transparent 100%);
   animation: b-skeleton-shimmer 1.6s ease-in-out infinite;
 }
 

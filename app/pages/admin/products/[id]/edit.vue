@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AdminSkeleton from '~/modules/admin/components/AdminSkeleton.vue'
 import AdminProductForm from '~/modules/admin/components/AdminProductForm.vue'
 import { useProductStore } from '~/modules/product/ProductStore'
 import { ROUTES } from '~/modules/common/constants/routes'
@@ -70,7 +71,7 @@ async function handleDelete() {
 </script>
 
 <template>
-  <div v-if="loading" class="admin-loading">Завантаження...</div>
+  <AdminSkeleton v-if="loading" variant="form" />
 
   <AdminProductForm
       v-else
@@ -85,14 +86,3 @@ async function handleDelete() {
       :on-delete="handleDelete"
   />
 </template>
-
-<style scoped>
-.admin-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 80px;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-</style>

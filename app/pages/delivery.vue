@@ -10,22 +10,22 @@ useSeoMeta({
 
 const deliveryFeatures = [
   {
-    icon: 'M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12',
+    icon: 'truck',
     title: 'Безкоштовна доставка',
     description: 'При замовленні пам\'ятника доставка по всій Україні — безкоштовно',
   },
   {
-    icon: 'M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z',
+    icon: 'check-circle',
     title: 'Надійне пакування',
     description: 'Кожен виріб ретельно пакується для максимального захисту під час транспортування',
   },
   {
-    icon: 'M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z',
+    icon: 'clock',
     title: 'Швидкі терміни',
     description: 'Доставка протягом 3-7 робочих днів залежно від регіону',
   },
   {
-    icon: 'M15 10.5a3 3 0 11-6 0 3 3 0 016 0z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z',
+    icon: 'map-pin',
     title: 'По всій Україні',
     description: 'Доставляємо у будь-який населений пункт України без винятків',
   },
@@ -107,9 +107,7 @@ function closeInquiry() {
       <div class="delivery-features__grid">
         <div v-for="feature in deliveryFeatures" :key="feature.title" class="delivery-feature">
           <div class="delivery-feature__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path :d="feature.icon" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <BIcon :name="feature.icon" size="inherit" />
           </div>
           <h3 class="delivery-feature__title">{{ feature.title }}</h3>
           <p class="delivery-feature__desc">{{ feature.description }}</p>
@@ -141,15 +139,7 @@ function closeInquiry() {
         >
           <button class="delivery-faq__question" @click="toggleFaq(index)">
             {{ item.question }}
-            <svg
-                class="delivery-faq__chevron"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-            >
-              <path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <BIcon class="delivery-faq__chevron" name="chevron-down" size="inherit" />
           </button>
           <div class="delivery-faq__answer-wrapper">
             <p class="delivery-faq__answer">{{ item.answer }}</p>
@@ -158,7 +148,7 @@ function closeInquiry() {
       </div>
     </div>
 
-    <div class="delivery-cta">
+    <div class="delivery-cta glass">
       <div class="delivery-cta__content">
         <h2 class="delivery-cta__title">Готові замовити?</h2>
         <p class="delivery-cta__text">Залиште заявку і ми зв'яжемося з вами для уточнення деталей доставки</p>
@@ -448,14 +438,13 @@ function closeInquiry() {
 }
 
 .delivery-cta {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 32px;
   padding: 32px 40px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
 }
 
 .delivery-cta__title {

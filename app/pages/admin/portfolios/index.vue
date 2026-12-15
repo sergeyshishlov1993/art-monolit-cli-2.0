@@ -1,9 +1,16 @@
 <script setup lang="ts">
+import { useSmoothLoading } from '~/modules/common/composables/useSmoothLoading'
+import AdminSkeleton from '~/modules/admin/components/AdminSkeleton.vue'
+import { useAdminCounts } from '~/modules/admin/composables/useAdminCounts'
+import { useConfirm } from '~/modules/common/composables/useConfirm'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useCategoryStore } from '~/modules/category/CategoryStore'
 import { usePortfolioStore } from '~/modules/portfolio/PortfolioStore'
 import { ROUTES } from '~/modules/common/constants/routes'
 import type { PortfolioGetAllParams } from '~/modules/portfolio/PortfolioApi'
+
+const { confirmDelete } = useConfirm()
+const { fetchCounts } = useAdminCounts()
 
 definePageMeta({ layout: 'admin' })
 
@@ -30,26 +37,44 @@ async function reload(): Promise<void> {
   await portfolioStore.fetchAll(buildFilters())
 }
 
-const { pending } = await useAsyncData('admin-portfolio', async (): Promise<true> => {
-  await Promise.all([
-    categoryStore.categories.length ? Promise.resolve() : categoryStore.fetchAll(true),
-    portfolioStore.fetchAll(buildFilters()),
-  ])
-  return true
+const loading = ref(true)
+const loadingMore = ref(false)
+const showSkeleton = useSmoothLoading(() => loading.value)
+
+// Перше завантаження і зміна фільтра — зі скелетоном; після видалення список оновлюється на місці
+async function load(): Promise<void> {
+  loading.value = true
+  try {
+    await reload()
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  if (!categoryStore.categories.length) categoryStore.fetchAll(true)
+  load()
 })
 
 watch(selectedCategoryId, () => {
-  reload()
+  load()
 })
 
 async function deleteWork(workId: string): Promise<void> {
+  if (!await confirmDelete('Роботу буде видалено назавжди.')) return
   await portfolioStore.remove(workId)
+  fetchCounts()
   await reload()
 }
 
 async function loadMore(): Promise<void> {
   if (portfolioStore.isLoading || !portfolioStore.hasMore) return
-  await portfolioStore.fetchMore(buildFilters())
+  loadingMore.value = true
+  try {
+    await portfolioStore.fetchMore(buildFilters())
+  } finally {
+    loadingMore.value = false
+  }
 }
 
 function setupIntersectionObserver(): void {
@@ -116,12 +141,11 @@ onBeforeUnmount(() => {
         </tr>
         </thead>
         <tbody>
-        <tr v-if="pending">
-          <td colspan="5" class="admin-table__empty">Завантаження...</td>
-        </tr>
+        <AdminSkeleton v-if="showSkeleton" variant="rows" :cols="['bar', 'bar', 'bar', 'badge', 'actions']" />
         <tr v-else-if="!portfolioStore.works.length">
           <td colspan="5" class="admin-table__empty">Робіт немає</td>
         </tr>
+        <template v-else>
         <tr v-for="item in portfolioStore.works" :key="item.id">
           <td>{{ item.category?.name || '—' }}</td>
           <td>{{ item.materials?.map(material => material.name).join(', ') || '—' }}</td>
@@ -140,13 +164,16 @@ onBeforeUnmount(() => {
             </button>
           </td>
         </tr>
+        </template>
+        <AdminSkeleton v-if="loadingMore" variant="rows" :count="3" :cols="['bar', 'bar', 'bar', 'badge', 'actions']" />
         </tbody>
       </table>
     </div>
 
     <div class="admin-cards">
-      <div v-if="pending" class="admin-cards__empty">Завантаження...</div>
+      <AdminSkeleton v-if="showSkeleton" variant="cards" :count="4" />
       <div v-else-if="!portfolioStore.works.length" class="admin-cards__empty">Робіт немає</div>
+      <template v-else>
       <div
           v-for="item in portfolioStore.works"
           :key="item.id"
@@ -179,13 +206,11 @@ onBeforeUnmount(() => {
           </button>
         </div>
       </div>
+      </template>
+      <AdminSkeleton v-if="loadingMore" variant="cards" :count="2" />
     </div>
 
-    <div ref="loadMoreTrigger" class="admin-list__load-more-trigger" />
-
-    <div v-if="portfolioStore.isLoading && !pending" class="admin-list__loading-more">
-      Завантаження...
-    </div>
+    <div v-if="!showSkeleton" ref="loadMoreTrigger" class="admin-list__load-more-trigger" />
   </div>
 </template>
 
@@ -232,13 +257,6 @@ onBeforeUnmount(() => {
 .admin-list__load-more-trigger {
   width: 100%;
   height: 1px;
-}
-
-.admin-list__loading-more {
-  padding: 16px 0;
-  text-align: center;
-  font-size: 14px;
-  color: var(--text-secondary);
 }
 
 @media (max-width: 768px) {

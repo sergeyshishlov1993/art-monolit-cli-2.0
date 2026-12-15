@@ -1,18 +1,13 @@
 <script setup lang="ts">
-const { theme, toggleTheme } = useTheme()
+const { toggleTheme } = useTheme()
 </script>
 
 <template>
   <div class="theme-switcher" @click="toggleTheme">
-    <div class="theme-switcher__track" :class="theme === 'light' ? 'theme-switcher__track--light' : ''">
-      <svg class="theme-switcher__icon theme-switcher__icon--moon" style="width: 12px; height: 12px;" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-      </svg>
-      <svg class="theme-switcher__icon theme-switcher__icon--sun" style="width: 12px; height: 12px;" viewBox="0 0 24 24" fill="currentColor">
-        <circle cx="12" cy="12" r="5" />
-        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
-      </svg>
-      <div class="theme-switcher__thumb" :class="theme === 'light' ? 'theme-switcher__thumb--on' : ''" />
+    <div class="theme-switcher__track">
+      <BIcon class="theme-switcher__icon theme-switcher__icon--moon" name="moon" size="xs" />
+      <BIcon class="theme-switcher__icon theme-switcher__icon--sun" name="sun" size="xs" />
+      <div class="theme-switcher__thumb" />
     </div>
   </div>
 </template>
@@ -28,14 +23,15 @@ const { theme, toggleTheme } = useTheme()
   width: 48px;
   height: 26px;
   border-radius: 13px;
-  background: #333333;
-  border: 1px solid #555555;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
   display: flex;
   align-items: center;
   transition: all 0.3s;
 }
 
-.theme-switcher__track--light {
+/* стан — з класу на <html>: він правильний ще до гідрації */
+:global(.theme-light .theme-switcher__track) {
   background: var(--gold);
   border-color: var(--gold);
 }
@@ -47,12 +43,12 @@ const { theme, toggleTheme } = useTheme()
 
 .theme-switcher__icon--moon {
   left: 7px;
-  color: #ffd700;
+  color: var(--gold);
 }
 
 .theme-switcher__icon--sun {
   right: 7px;
-  color: #ffffff;
+  color: var(--text-muted);
 }
 
 .theme-switcher__thumb {
@@ -66,7 +62,7 @@ const { theme, toggleTheme } = useTheme()
   transition: transform 0.3s;
 }
 
-.theme-switcher__thumb--on {
+:global(.theme-light .theme-switcher__thumb) {
   transform: translateX(22px);
 }
 </style>

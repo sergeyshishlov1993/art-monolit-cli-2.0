@@ -1,0 +1,108 @@
+/* Фон і «рідке скло» з CRM (main.css і tailwind.css у CRM_ART_Monolit) */
+
+/* Фон лише в html: фон body перекрив би шар body::before */
+html {
+    background: #0b0c0e;
+}
+
+html.theme-light {
+    background: #d6d9dc;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        linear-gradient(118deg, transparent 30%, rgb(255 255 255 / 0.035) 40%, transparent 50%),
+        linear-gradient(118deg, transparent 58%, rgb(255 255 255 / 0.025) 65%, transparent 72%),
+        linear-gradient(62deg, transparent 70%, rgb(255 255 255 / 0.02) 78%, transparent 86%),
+        radial-gradient(50% 45% at 10% 15%, rgb(70 73 80 / 0.6), transparent 70%),
+        radial-gradient(38% 34% at 60% 4%, rgb(60 63 70 / 0.55), transparent 70%),
+        radial-gradient(42% 50% at 95% 75%, rgb(66 69 76 / 0.5), transparent 70%),
+        radial-gradient(40% 40% at 28% 98%, rgb(60 63 70 / 0.7), transparent 70%),
+        radial-gradient(30% 30% at 55% 55%, rgb(40 42 48 / 0.6), transparent 70%),
+        linear-gradient(140deg, #0b0c0e, #1c1e22 45%, #08090a);
+}
+
+html.theme-light body::before {
+    background:
+        linear-gradient(118deg, transparent 30%, rgb(255 255 255 / 0.55) 40%, transparent 50%),
+        linear-gradient(118deg, transparent 58%, rgb(255 255 255 / 0.35) 65%, transparent 72%),
+        linear-gradient(62deg, transparent 70%, rgb(255 255 255 / 0.3) 78%, transparent 86%),
+        radial-gradient(50% 45% at 10% 15%, rgb(150 156 162 / 0.75), transparent 70%),
+        radial-gradient(38% 34% at 60% 4%, rgb(170 176 182 / 0.7), transparent 70%),
+        radial-gradient(42% 50% at 95% 75%, rgb(140 146 153 / 0.7), transparent 70%),
+        radial-gradient(40% 40% at 28% 98%, rgb(120 127 134 / 0.6), transparent 70%),
+        radial-gradient(30% 30% at 55% 55%, rgb(235 237 239 / 0.7), transparent 70%),
+        linear-gradient(140deg, #c9cdd1, #e6e8ea 45%, #b9bec3);
+}
+
+/* Елементу потрібен position (relative/sticky/fixed) — на ньому тримаються ::before/::after */
+.glass {
+    isolation: isolate;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+        var(--glass-shadow),
+        inset 1.5px 1.5px 0 -0.5px var(--glass-sheen),
+        inset -1px -1px 0 -0.5px color-mix(in srgb, var(--glass-sheen) 50%, transparent),
+        inset 0 0 28px 0 color-mix(in srgb, var(--glass-sheen) 35%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(190%) brightness(1.04);
+    backdrop-filter: blur(16px) saturate(190%) brightness(1.04);
+}
+
+/* кромка */
+.glass::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: linear-gradient(
+        140deg,
+        var(--glass-rim),
+        color-mix(in srgb, var(--glass-rim) 25%, transparent) 22%,
+        transparent 45%,
+        transparent 68%,
+        color-mix(in srgb, var(--glass-rim) 70%, transparent)
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+/* відблиск */
+.glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+        linear-gradient(180deg, var(--glass-sheen), transparent 90px),
+        radial-gradient(90% 60% at 0% 0%, var(--glass-sheen), transparent 60%),
+        radial-gradient(70% 45% at 100% 100%, color-mix(in srgb, var(--glass-sheen) 60%, transparent), transparent 65%);
+    pointer-events: none;
+}
+
+/* Скло, під яким їде контент сторінки: щільніше, щоб текст читався */
+.glass--dense {
+    background: color-mix(in srgb, var(--popover) 78%, transparent);
+}
+
+/* Вікна й бічні панелі: прозоре скло, текст під ним розмитий сильніше */
+.glass--panel {
+    background: var(--glass-panel);
+    -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.08);
+    backdrop-filter: blur(28px) saturate(190%) brightness(1.08);
+}
+
+/* Смуга на всю ширину екрана: без кромки по боках */
+.glass--bar::before {
+    display: none;
+}

@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { useConfirm } from '~/modules/common/composables/useConfirm'
 import { useSiteSettingsStore } from '~/modules/site-settings/SiteSettingsStore'
 import { buildMapUrl } from '~/modules/common/composables/useCurrentStore'
 import type { DayHours, SiteSettings } from '~/modules/site-settings/types'
+
+const { confirmDelete } = useConfirm()
 
 definePageMeta({ layout: 'admin' })
 
@@ -87,8 +90,8 @@ function addStore() {
   form.stores.push({ id: `store-${Date.now().toString(36)}`, city: '', address: '', mapEmbedUrl: '', logo: '', showMap: false })
 }
 
-function removeStore(index: number) {
-  if (form.stores.length > 1) form.stores.splice(index, 1)
+async function removeStore(index: number) {
+  if (form.stores.length > 1 && await confirmDelete('Магазин буде видалено після збереження налаштувань.')) form.stores.splice(index, 1)
 }
 
 function mapSrc(item: StoreForm): string {
@@ -302,7 +305,7 @@ async function handleSubmit() {
 .settings__error {
   margin: 12px 0 0;
   font-size: 13px;
-  color: #d32f2f;
+  color: var(--error);
 }
 
 .settings__hint {
@@ -353,7 +356,7 @@ async function handleSubmit() {
 }
 
 .settings__store-remove:hover:not(:disabled) {
-  color: #ef4444;
+  color: var(--error);
   background: var(--bg-secondary);
 }
 

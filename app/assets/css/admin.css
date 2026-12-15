@@ -94,8 +94,8 @@
 }
 
 .admin-action--danger:hover {
-    color: #ef4444;
-    background: rgba(239 68 68 / 0.1);
+    color: var(--error);
+    background: color-mix(in srgb, var(--error) 10%, transparent);
 }
 
 /* Badge */
@@ -110,8 +110,8 @@
 }
 
 .admin-badge--green {
-    background: rgba(34 197 94 / 0.1);
-    color: #22c55e;
+    background: color-mix(in srgb, var(--success) 16%, transparent);
+    color: var(--success);
 }
 
 .admin-badge--gray {
@@ -120,13 +120,13 @@
 }
 
 .admin-badge--blue {
-    background: rgba(59 130 246 / 0.1);
-    color: #3b82f6;
+    background: color-mix(in srgb, var(--info) 16%, transparent);
+    color: var(--info);
 }
 
 .admin-badge--yellow {
-    background: rgba(234 179 8 / 0.1);
-    color: #eab308;
+    background: color-mix(in srgb, var(--warning) 16%, transparent);
+    color: var(--warning);
 }
 
 /* Form */
@@ -276,7 +276,7 @@
 }
 
 .admin-image__action--delete:hover {
-    background: #ef4444;
+    background: var(--error);
 }
 
 .admin-image-upload {
@@ -375,5 +375,227 @@
 
     .admin-edit__side {
         position: static;
+    }
+}
+
+/* ===== Стиль CRM =====
+   body.admin-ui ставлять layouts/admin.vue і admin/login.vue. Префікс потрібен, щоб перебити scoped-стилі сторінок і спільних B-компонентів. */
+
+body.admin-ui {
+    --gold: var(--text-primary);
+    --gold-hover: color-mix(in srgb, var(--text-primary) 88%, transparent);
+    --on-gold: var(--popover);
+    --bg-card: var(--glass-card);
+    --surface: var(--bg-secondary);
+    --radius-control: 10px;
+    font-size: 14px;
+}
+
+/* Заголовок розділу вже є в шапці: у списках лишаємо h1 тільки для скрінрідерів */
+body.admin-ui :is(.admin-list__title, .dashboard__title, .leads__title) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+body.admin-ui .admin-list__header > :last-child {
+    margin-left: auto;
+}
+
+body.admin-ui :is(.admin-list, .admin-edit) {
+    max-width: none;
+}
+
+/* Кнопки */
+body.admin-ui .b-btn {
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+body.admin-ui .b-btn--sm { min-height: 32px; padding: 0 12px; font-size: 13px; }
+body.admin-ui .b-btn--md { min-height: 40px; padding: 0 16px; font-size: 14px; }
+body.admin-ui .b-btn--lg { min-height: 44px; padding: 0 24px; font-size: 14px; }
+
+body.admin-ui .b-btn--outline {
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+body.admin-ui .b-btn--outline:hover:not(:disabled) {
+    color: var(--text-primary);
+    background: var(--border);
+}
+
+/* Поля */
+body.admin-ui :is(.b-label, .b-select__label, .b-upload__label, .admin-form__current-label) {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-secondary);
+}
+
+body.admin-ui :is(.b-field, .b-select__trigger):not([class*="--error"]) {
+    min-height: 40px;
+}
+
+body.admin-ui :is(.b-field, .b-select__trigger, .settings__time):focus-visible {
+    border-color: var(--border-hover);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--border);
+}
+
+body.admin-ui .b-select__dropdown {
+    padding: 4px;
+    border-radius: 10px;
+}
+
+body.admin-ui .b-select__option {
+    padding: 8px 10px;
+    border-radius: 6px;
+}
+
+body.admin-ui input[type="checkbox"] {
+    appearance: none;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border: 1px solid var(--border-hover);
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+body.admin-ui input[type="checkbox"]:checked {
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+}
+
+body.admin-ui input[type="checkbox"]:checked::before {
+    content: "";
+    width: 5px;
+    height: 9px;
+    margin-top: -2px;
+    border: solid var(--on-gold);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+body.admin-ui :is(a, button, input):focus-visible {
+    outline: 2px solid var(--border-hover);
+    outline-offset: 2px;
+}
+
+/* Таблиці: без рамки навколо, скруглена шапка */
+body.admin-ui .admin-table-wrap {
+    overflow-x: auto;
+    background: none;
+    border: none;
+    border-radius: 0;
+}
+
+body.admin-ui :is(.admin-table, .dashboard__table) {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+body.admin-ui :is(.admin-table, .dashboard__table) th {
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-muted);
+    background: var(--bg-secondary);
+    border: none;
+}
+
+body.admin-ui :is(.admin-table, .dashboard__table) th:first-child { border-radius: 10px 0 0 10px; }
+body.admin-ui :is(.admin-table, .dashboard__table) th:last-child { border-radius: 0 10px 10px 0; }
+
+body.admin-ui :is(.admin-table, .dashboard__table) td {
+    height: 58px;
+    padding: 8px 16px;
+    font-size: 14px;
+}
+
+body.admin-ui :is(.admin-table, .dashboard__table) tr:last-child td {
+    border-bottom: none;
+}
+
+body.admin-ui :is(.admin-table, .dashboard__table) tbody tr:hover td {
+    background: var(--bg-secondary);
+}
+
+/* Статуси */
+body.admin-ui :is(.admin-badge, .dashboard__status, .dashboard__lead-card-status) {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 9px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+/* Картки лежать на склі: свій блік і кромка, без ще одного розмиття */
+body.admin-ui :is(.admin-card, .admin-slide, .dashboard__section, .dashboard__stat, .lead-row, .settings__store) {
+    box-shadow:
+        inset 1px 1px 0 var(--glass-sheen),
+        inset 0 0 24px color-mix(in srgb, var(--glass-sheen) 35%, transparent);
+}
+
+/* Картки й блоки */
+body.admin-ui :is(.admin-card, .admin-slide, .dashboard__section, .dashboard__stat, .lead-row, .settings__store, .admin-inline-add, .admin-loading, .admin-empty) {
+    border-radius: 16px;
+}
+
+body.admin-ui .admin-card__title {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+body.admin-ui :is(.admin-edit__title) {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+body.admin-ui :is(.dashboard__stat-icon, .settings__time, .drawer__status-btn, .drawer__delete-btn, .drawer__cancel-btn, .admin-editable-row__btn, .admin-spec__remove, .admin-photo__btn, .admin-focus__tab) {
+    border-radius: 10px;
+}
+
+/* Вкладки-фільтри */
+body.admin-ui .leads__tabs {
+    width: fit-content;
+    max-width: 100%;
+    padding: 4px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+body.admin-ui .leads__tab {
+    border-radius: 8px;
+}
+
+/* графік не розпирає сторінку на телефоні */
+body.admin-ui .dashboard__section {
+    min-width: 0;
+}
+
+@media (max-width: 768px) {
+    body.admin-ui .chart__col:nth-child(even) .chart__label {
+        visibility: hidden;
     }
 }

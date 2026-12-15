@@ -8,7 +8,7 @@ const isFormOpen = ref(false)
 </script>
 
 <template>
-  <nav class="mobile-bar" aria-label="Швидкий зв'язок">
+  <nav class="mobile-bar glass glass--dense glass--bar" aria-label="Швидкий зв'язок">
     <a :href="siteContacts.PHONE_1_HREF" class="mobile-bar__item">
       <BIcon name="phone" size="sm" />
       Подзвонити
@@ -49,8 +49,7 @@ const isFormOpen = ref(false)
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     height: var(--mobile-bar-height);
-    background: #111;
-    border-top: 1px solid rgb(255 255 255 / 0.12);
+    border-width: 1px 0 0;
   }
 
   .mobile-bar__item {
@@ -62,17 +61,17 @@ const isFormOpen = ref(false)
     gap: 8px;
     font-size: 13px;
     font-weight: 600;
-    color: #fff;
+    color: var(--text-primary);
     text-decoration: none;
     cursor: pointer;
   }
 
   .mobile-bar__item + .mobile-bar__item {
-    border-left: 1px solid rgb(255 255 255 / 0.12);
+    border-left: 1px solid var(--border);
   }
 
   .mobile-bar__item--primary {
-    color: #fff;
+    color: var(--on-gold);
     background: var(--gold);
   }
 

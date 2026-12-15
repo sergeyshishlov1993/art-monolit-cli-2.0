@@ -3,7 +3,7 @@ const { consent } = useCookieConsent()
 </script>
 
 <template>
-  <div v-if="consent === null" class="cookie-banner" role="dialog" aria-label="Cookie">
+  <div v-if="consent === null" class="cookie-banner glass glass--dense" role="dialog" aria-label="Cookie">
     <p class="cookie-banner__text">
       Ми використовуємо cookie для аналітики, щоб покращувати сайт. Ви можете прийняти або відхилити їх.
     </p>
@@ -28,10 +28,7 @@ const { consent } = useCookieConsent()
   max-width: 720px;
   margin: 0 auto;
   padding: 16px 20px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px rgb(0 0 0 / 0.25);
+  border-radius: 16px;
 }
 
 .cookie-banner__text {

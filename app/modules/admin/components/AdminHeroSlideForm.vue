@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { useConfirm } from '~/modules/common/composables/useConfirm'
 import { useToast } from '~/modules/common/composables/useToast'
+
+const { confirmDelete } = useConfirm()
 
 interface ExistingImage {
   id: string
@@ -130,7 +133,8 @@ function onFileChange(files: File[]) {
   }
 }
 
-function removePhoto() {
+async function removePhoto() {
+  if (!await confirmDelete('Фото буде видалено після збереження слайда.')) return
   photo.value = null
   if (existingImage.value) {
     deleteExistingImage.value = true

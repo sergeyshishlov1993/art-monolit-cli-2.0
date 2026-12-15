@@ -12,6 +12,7 @@ interface Props {
   error?: string
   disabled?: boolean
   required?: boolean
+  floating?: boolean // список поверх сторінки: усередині таблиці з прокруткою його б обрізало
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -24,6 +25,9 @@ const emit = defineEmits<{
 
 const isOpen = ref(false)
 const selectRef = ref<HTMLElement>()
+const triggerRef = ref<HTMLElement>()
+const dropdownRef = ref<HTMLElement>()
+const floatingStyle = ref<Record<string, string>>()
 
 const selectedLabel = computed(() => {
   const found = props.options.find(o => o.value === props.modelValue)
@@ -36,28 +40,55 @@ function select(value: string) {
 }
 
 function toggle() {
-  if (!props.disabled) {
-    isOpen.value = !isOpen.value
+  if (props.disabled) return
+  if (props.floating && !isOpen.value) placeDropdown()
+  isOpen.value = !isOpen.value
+}
+
+function placeDropdown() {
+  const rect = triggerRef.value!.getBoundingClientRect()
+  const below = window.innerHeight - rect.bottom > 250 || rect.top < 250
+  floatingStyle.value = {
+    position: 'fixed',
+    zIndex: '1200',
+    left: `${rect.left}px`,
+    right: 'auto',
+    width: `${rect.width}px`,
+    top: below ? `${rect.bottom + 4}px` : 'auto',
+    bottom: below ? 'auto' : `${window.innerHeight - rect.top + 4}px`,
   }
 }
 
+function onScroll(event: Event) {
+  if (props.floating && !dropdownRef.value?.contains(event.target as Node)) isOpen.value = false
+}
+
 function onClickOutside(event: MouseEvent) {
-  if (selectRef.value && !selectRef.value.contains(event.target as Node)) {
+  const target = event.target as Node
+  if (selectRef.value && !selectRef.value.contains(target) && !dropdownRef.value?.contains(target)) {
     isOpen.value = false
   }
 }
 
-onMounted(() => document.addEventListener('click', onClickOutside))
-onUnmounted(() => document.removeEventListener('click', onClickOutside))
+// capture: клік усередині рядка таблиці не спливає до document
+onMounted(() => {
+  document.addEventListener('click', onClickOutside, true)
+  document.addEventListener('scroll', onScroll, true)
+})
+onUnmounted(() => {
+  document.removeEventListener('click', onClickOutside, true)
+  document.removeEventListener('scroll', onScroll, true)
+})
 </script>
 
 <template>
-  <div ref="selectRef" class="b-select">
+  <div ref="selectRef" class="b-select" :class="{ 'b-select--open': isOpen }">
     <label v-if="props.label" class="b-select__label">
       {{ props.label }}
       <span v-if="props.required" class="b-select__required">*</span>
     </label>
     <button
+        ref="triggerRef"
         type="button"
         class="b-select__trigger"
         :class="[
@@ -71,13 +102,12 @@ onUnmounted(() => document.removeEventListener('click', onClickOutside))
       <span :class="selectedLabel ? '' : 'b-select__placeholder'">
         {{ selectedLabel || props.placeholder || 'Выберите...' }}
       </span>
-      <svg style="width: 16px; height: 16px; flex-shrink: 0; transition: transform 0.2s;" :style="isOpen ? 'transform: rotate(180deg)' : ''" viewBox="0 0 20 20" fill="currentColor">
-        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-      </svg>
+      <BIcon name="chevron-down" size="sm" style="transition: transform 0.2s;" :style="isOpen ? 'transform: rotate(180deg)' : ''" />
     </button>
 
+    <Teleport to="body" :disabled="!props.floating">
     <Transition name="dropdown">
-      <div v-if="isOpen" class="b-select__dropdown">
+      <div v-if="isOpen" ref="dropdownRef" class="b-select__dropdown" :style="floatingStyle">
         <button
             v-for="opt in props.options"
             :key="opt.value"
@@ -90,6 +120,7 @@ onUnmounted(() => document.removeEventListener('click', onClickOutside))
         </button>
       </div>
     </Transition>
+    </Teleport>
 
     <span v-if="props.error" class="b-select__error">{{ props.error }}</span>
   </div>
@@ -102,6 +133,11 @@ onUnmounted(() => document.removeEventListener('click', onClickOutside))
   flex-direction: column;
   gap: 6px;
   z-index: 10;
+}
+
+/* відкритий список — над сусідніми селектами */
+.b-select--open {
+  z-index: 20;
 }
 
 .b-select__label {
@@ -125,7 +161,7 @@ onUnmounted(() => document.removeEventListener('click', onClickOutside))
   background: var(--bg-input);
   border: 1px solid var(--border);
   color: var(--text-primary);
-  border-radius: 2px;
+  border-radius: var(--radius-control, 2px);
   padding: 10px 14px;
   font-size: 14px;
   font-family: inherit;
@@ -143,7 +179,7 @@ onUnmounted(() => document.removeEventListener('click', onClickOutside))
 }
 
 .b-select__trigger--error {
-  border-color: #ef4444;
+  border-color: var(--error);
 }
 
 .b-select__trigger--disabled {
@@ -161,9 +197,9 @@ onUnmounted(() => document.removeEventListener('click', onClickOutside))
   left: 0;
   right: 0;
   z-index: 100;
-  background: var(--bg-primary);
+  background: var(--popover);
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: var(--radius-control, 2px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   max-height: 240px;
   overflow-y: auto;
@@ -184,17 +220,17 @@ onUnmounted(() => document.removeEventListener('click', onClickOutside))
 }
 
 .b-select__option:hover {
-  background: var(--bg-card);
+  background: var(--bg-secondary);
 }
 
 .b-select__option--active {
   color: var(--gold);
-  background: var(--bg-card);
+  background: var(--bg-secondary);
 }
 
 .b-select__error {
   font-size: 12px;
-  color: #ef4444;
+  color: var(--error);
 }
 
 .dropdown-enter-active,

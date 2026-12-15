@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { STATUS_OPTIONS, STATUS_LABELS, SOURCE_LABELS, type LeadStatus } from '~/modules/lead/constants'
-import { XMarkIcon, PencilIcon, PhoneIcon, TrashIcon, ArrowTopRightOnSquareIcon } from '@heroicons/vue/24/outline'
+import { STATUS_OPTIONS, STATUS_LABELS, sourceLabel, type LeadStatus } from '~/modules/lead/constants'
 import { useLeadFormat } from '~/modules/lead/composables/useLeadFormat'
 import { useToast } from '~/modules/common/composables/useToast'
 import type { LeadResponse } from '~/modules/lead/types'
@@ -30,7 +29,6 @@ const editEmail = ref('')
 const editMessage = ref('')
 const editComment = ref('')
 const editStatus = ref('')
-const deleteConfirm = ref(false)
 const isEditing = ref(false)
 
 const productUrl = computed(() => {
@@ -54,7 +52,6 @@ function fillForm() {
 
 function resetState() {
   fillForm()
-  deleteConfirm.value = false
   isEditing.value = false
 }
 
@@ -103,11 +100,6 @@ function saveComment() {
   emitUpdate()
 }
 
-function confirmDelete() {
-  emit('delete')
-  deleteConfirm.value = false
-}
-
 function callPhone() {
   if (!props.lead) return
   window.open(`tel:${props.lead.phone}`)
@@ -124,7 +116,7 @@ watch(() => props.modelValue, (isOpen) => {
   <Teleport to="body">
     <Transition name="drawer">
       <div v-if="modelValue && lead" class="drawer-overlay" @click.self="close">
-        <div class="drawer">
+        <div class="drawer glass glass--panel">
           <div class="drawer__header">
             <div class="drawer__header-left">
               <span class="drawer__number">{{ formatNumber(lead.number) }}</span>
@@ -132,10 +124,10 @@ watch(() => props.modelValue, (isOpen) => {
             </div>
             <div class="drawer__header-actions">
               <button v-if="!isEditing" type="button" class="drawer__icon-btn" @click="startEdit">
-                <PencilIcon class="drawer__icon drawer__icon--sm" />
+                <BIcon name="pencil" size="inherit" class="drawer__icon drawer__icon--sm" />
               </button>
               <button type="button" class="drawer__icon-btn" @click="close">
-                <XMarkIcon class="drawer__icon drawer__icon--md" />
+                <BIcon name="x-mark" size="inherit" class="drawer__icon drawer__icon--md" />
               </button>
             </div>
           </div>
@@ -143,7 +135,7 @@ watch(() => props.modelValue, (isOpen) => {
           <div class="drawer__body">
             <div class="drawer__section">
               <button type="button" class="drawer__call" @click="callPhone">
-                <PhoneIcon class="drawer__icon drawer__icon--sm" />
+                <BIcon name="phone" size="inherit" class="drawer__icon drawer__icon--sm" />
                 <span>{{ lead.phone }}</span>
               </button>
             </div>
@@ -178,14 +170,14 @@ watch(() => props.modelValue, (isOpen) => {
                       class="drawer__product-link"
                   >
                     {{ lead.product.title }}
-                    <ArrowTopRightOnSquareIcon class="drawer__icon drawer__icon--xs" />
+                    <BIcon name="arrow-top-right-on-square" size="inherit" class="drawer__icon drawer__icon--xs" />
                   </a>
                   <template v-else>—</template>
                 </span>
               </div>
               <div class="drawer__field">
                 <span class="drawer__label">Джерело</span>
-                <span class="drawer__value">{{ SOURCE_LABELS[lead.source] || lead.source }}</span>
+                <span class="drawer__value">{{ sourceLabel(lead.source) }}</span>
               </div>
               <div v-if="city" class="drawer__field">
                 <span class="drawer__label">Місто</span>
@@ -258,27 +250,10 @@ watch(() => props.modelValue, (isOpen) => {
               </template>
             </div>
 
-            <button
-                v-if="!deleteConfirm"
-                type="button"
-                class="drawer__delete-btn"
-                @click="deleteConfirm = true"
-            >
-              <TrashIcon class="drawer__icon drawer__icon--sm" />
+            <button type="button" class="drawer__delete-btn" @click="emit('delete')">
+              <BIcon name="trash" size="inherit" class="drawer__icon drawer__icon--sm" />
               Видалити заявку
             </button>
-
-            <div v-else class="drawer__delete-bar">
-              <span class="drawer__delete-text">Видалити {{ formatNumber(lead.number) }}?</span>
-              <div class="drawer__delete-actions">
-                <button type="button" class="drawer__delete-cancel" @click="deleteConfirm = false">
-                  Ні
-                </button>
-                <button type="button" class="drawer__delete-yes" @click="confirmDelete">
-                  Так, видалити
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -290,7 +265,7 @@ watch(() => props.modelValue, (isOpen) => {
 .drawer-overlay {
   position: fixed;
   inset: 0;
-  background: var(--overlay);
+  background: var(--backdrop);
   z-index: 1000;
   display: flex;
   justify-content: flex-end;
@@ -299,9 +274,9 @@ watch(() => props.modelValue, (isOpen) => {
 .drawer {
   width: 440px;
   max-width: 100%;
-  height: 100%;
-  background: var(--bg-card);
-  border-left: 1px solid var(--border);
+  margin: 12px;
+  border-radius: 24px;
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -414,18 +389,18 @@ watch(() => props.modelValue, (isOpen) => {
   align-items: center;
   gap: 10px;
   padding: 14px 18px;
-  background: color-mix(in srgb, var(--gold) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
   border-radius: 10px;
   cursor: pointer;
   font-size: 16px;
   font-weight: 600;
   color: var(--gold);
-  transition: background 0.15s;
+  transition: border-color 0.15s;
 }
 
 .drawer__call:hover {
-  background: color-mix(in srgb, var(--gold) 15%, transparent);
+  border-color: var(--border-hover);
 }
 
 .drawer__form {
@@ -499,43 +474,47 @@ watch(() => props.modelValue, (isOpen) => {
 }
 
 .drawer__status-btn--blue {
-  background: rgba(59, 130, 246, 0.06);
-  color: #3b82f6;
+  background: color-mix(in srgb, var(--info) 16%, transparent);
+  color: var(--info);
 }
 
 .drawer__status-btn--blue.drawer__status-btn--active {
-  border-color: #3b82f6;
-  background: rgba(59, 130, 246, 0.12);
+  border-color: var(--info);
+  background: var(--info);
+  color: var(--popover);
 }
 
 .drawer__status-btn--yellow {
-  background: rgba(234, 179, 8, 0.06);
-  color: #ca8a04;
+  background: color-mix(in srgb, var(--warning) 16%, transparent);
+  color: var(--warning);
 }
 
 .drawer__status-btn--yellow.drawer__status-btn--active {
-  border-color: #ca8a04;
-  background: rgba(234, 179, 8, 0.12);
+  border-color: var(--warning);
+  background: var(--warning);
+  color: var(--popover);
 }
 
 .drawer__status-btn--green {
-  background: rgba(34, 197, 94, 0.06);
-  color: #16a34a;
+  background: color-mix(in srgb, var(--success) 16%, transparent);
+  color: var(--success);
 }
 
 .drawer__status-btn--green.drawer__status-btn--active {
-  border-color: #16a34a;
-  background: rgba(34, 197, 94, 0.12);
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--popover);
 }
 
-.drawer__status-btn--gray {
-  background: rgba(148, 163, 184, 0.06);
-  color: #94a3b8;
+.drawer__status-btn--red {
+  background: color-mix(in srgb, var(--error) 16%, transparent);
+  color: var(--error);
 }
 
-.drawer__status-btn--gray.drawer__status-btn--active {
-  border-color: #94a3b8;
-  background: rgba(148, 163, 184, 0.12);
+.drawer__status-btn--red.drawer__status-btn--active {
+  border-color: var(--error);
+  background: var(--error);
+  color: var(--popover);
 }
 
 .drawer__status-btn:hover {
@@ -601,61 +580,6 @@ watch(() => props.modelValue, (isOpen) => {
   border-color: color-mix(in srgb, var(--error) 30%, transparent);
 }
 
-.drawer__delete-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 14px;
-  background: color-mix(in srgb, var(--error) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--error) 25%, transparent);
-  border-radius: 8px;
-  box-sizing: border-box;
-}
-
-.drawer__delete-text {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--error);
-}
-
-.drawer__delete-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.drawer__delete-cancel {
-  all: unset;
-  cursor: pointer;
-  padding: 6px 14px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-muted);
-  border-radius: 6px;
-  transition: background 0.15s;
-}
-
-.drawer__delete-cancel:hover {
-  background: var(--bg-secondary);
-}
-
-.drawer__delete-yes {
-  all: unset;
-  cursor: pointer;
-  padding: 6px 14px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #fff;
-  background: var(--error);
-  border-radius: 6px;
-  transition: background 0.15s;
-}
-
-.drawer__delete-yes:hover {
-  background: color-mix(in srgb, var(--error) 80%, black);
-}
-
 .drawer-enter-active .drawer,
 .drawer-leave-active .drawer {
   transition: transform 0.25s ease;
@@ -663,22 +587,24 @@ watch(() => props.modelValue, (isOpen) => {
 
 .drawer-enter-active,
 .drawer-leave-active {
-  transition: opacity 0.25s ease;
+  transition: background-color 0.25s ease;
 }
 
+/* opacity на підкладці вимкнула б розмиття скла на час анімації */
 .drawer-enter-from,
 .drawer-leave-to {
-  opacity: 0;
+  background-color: transparent;
 }
 
 .drawer-enter-from .drawer,
 .drawer-leave-to .drawer {
-  transform: translateX(100%);
+  transform: translateX(calc(100% + 12px));
 }
 
 @media (max-width: 768px) {
   .drawer {
     width: 100%;
+    margin: 8px;
   }
 
   .drawer__header {
@@ -700,12 +626,6 @@ watch(() => props.modelValue, (isOpen) => {
 
   .drawer__value {
     text-align: left;
-  }
-
-  .drawer__delete-bar {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
   }
 }
 </style>
