@@ -11,20 +11,11 @@ import { useAdminCounts } from '~/modules/admin/composables/useAdminCounts'
 import { useCurrentStore } from '~/modules/common/composables/useCurrentStore'
 import AdminSkeleton from '~/modules/admin/components/AdminSkeleton.vue'
 import LeadDrawer from '~/modules/lead/components/LeadDrawer.vue'
-import type { LeadResponse, LeadStatus } from '~/modules/lead/types'
+import type { LeadResponse, LeadStatus, UpdateLeadPayload } from '~/modules/lead/types'
 
 const { confirmDelete } = useConfirm()
 
 definePageMeta({ layout: 'admin' })
-
-type LeadUpdatePayload = {
-  name: string
-  phone: string
-  email: string | null
-  message: string | null
-  status: string
-  adminComment?: string
-}
 
 const leadStore = useLeadStore()
 
@@ -114,25 +105,15 @@ function openDetail(lead: LeadResponse): void {
   drawerOpen.value = true
 }
 
-async function updateLead(payload: LeadUpdatePayload): Promise<void> {
-  if (!leadStore.selectedLead) {
-    return
+async function updateLead(payload: UpdateLeadPayload): Promise<void> {
+  if (!leadStore.selectedLead) return
+
+  try {
+    await leadStore.update(leadStore.selectedLead.id, payload)
+    toast.success('Збережено')
+  } catch {
+    toast.error('Не вдалося зберегти. Перевірте ім\'я, телефон та email')
   }
-
-  await leadStore.update(leadStore.selectedLead.id, {
-    name: payload.name,
-    phone: payload.phone,
-    email: payload.email,
-    message: payload.message,
-    status: payload.status as LeadStatus,
-    adminComment: payload.adminComment,
-  })
-}
-
-function csvCell(value: string | null | undefined): string {
-  const text = (value ?? '').replace(/"/g, '""')
-  // захист від формул у Excel (=, +, -, @)
-  return /^[=+\-@]/.test(text) ? `"'${text}"` : `"${text}"`
 }
 
 async function exportCsv(): Promise<void> {

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { STATUS_OPTIONS, STATUS_LABELS, sourceLabel, type LeadStatus } from '~/modules/lead/constants'
 import { useLeadFormat } from '~/modules/lead/composables/useLeadFormat'
-import { useToast } from '~/modules/common/composables/useToast'
-import type { LeadResponse } from '~/modules/lead/types'
+import type { LeadResponse, UpdateLeadPayload } from '~/modules/lead/types'
 import { useCurrentStore } from '~/modules/common/composables/useCurrentStore'
 
 const props = defineProps<{
@@ -12,12 +11,11 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
-  'update': [payload: { name: string; phone: string; email: string | null; message: string | null; status: string; adminComment?: string }]
+  'update': [payload: UpdateLeadPayload]
   'delete': []
 }>()
 
 const { formatDate, formatNumber, buildProductUrl } = useLeadFormat()
-const toast = useToast()
 const { stores } = useCurrentStore()
 const city = computed(() => stores.value.find(store => store.id === props.lead?.city)?.city || props.lead?.city)
 const campaignFields = ['utmSource', 'utmMedium', 'utmCampaign', 'utmContent'] as const
@@ -68,36 +66,26 @@ function cancelEdit() {
   isEditing.value = false
 }
 
-function buildPayload() {
-  return {
-    name: editName.value,
-    phone: editPhone.value,
-    email: editEmail.value || null,
-    message: editMessage.value || null,
-    status: editStatus.value,
-    adminComment: editComment.value || undefined,
-  }
-}
-
-function emitUpdate() {
-  emit('update', buildPayload())
-  toast.success('Збережено')
-}
-
 function save() {
-  emitUpdate()
+  emit('update', {
+    name: editName.value.trim(),
+    phone: editPhone.value.trim(),
+    email: editEmail.value.trim() || null,
+    message: editMessage.value.trim() || null,
+    adminComment: editComment.value,
+  })
   isEditing.value = false
 }
 
 function setStatus(status: string) {
   editStatus.value = status
-  emitUpdate()
+  emit('update', { status: status as LeadStatus })
   close()
 }
 
 function saveComment() {
   if (editComment.value === (props.lead?.adminComment || '')) return
-  emitUpdate()
+  emit('update', { adminComment: editComment.value })
 }
 
 function callPhone() {
