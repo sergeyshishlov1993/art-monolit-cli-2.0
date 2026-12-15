@@ -126,7 +126,7 @@ const descriptionVisible = computed(() => {
               <span class="tabs__workflow-num">03</span>
               <div>
                 <h4>Доставка та гарантія</h4>
-                <p>Безкоштовна доставка по Україні. Гарантія від 25 років.</p>
+                <p>Доставка по Україні. Гарантія від 25 років.</p>
               </div>
             </div>
           </div>

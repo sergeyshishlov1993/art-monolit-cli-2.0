@@ -61,7 +61,7 @@ useSeoMeta({
 
 const quickFacts = [
   { icon: 'check-circle', text: 'Гарантія 25 років' },
-  { icon: 'truck', text: 'Безкоштовна доставка' },
+  { icon: 'truck', text: 'Доставка по Україні' },
   { icon: 'clock', text: 'Від 25 днів' },
 ]
 
