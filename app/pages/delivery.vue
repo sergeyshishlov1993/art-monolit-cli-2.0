@@ -5,14 +5,14 @@ definePageMeta({ layout: 'default' })
 
 useSeoMeta({
   title: 'Доставка — ART MONOLIT',
-  description: 'Безкоштовна доставка пам\'ятників по всій Україні службою Delivery',
+  description: 'Доставка пам\'ятників по всій Україні. Безкоштовно при відправці поштою — службою Delivery',
 })
 
 const deliveryFeatures = [
   {
     icon: 'truck',
-    title: 'Безкоштовна доставка',
-    description: 'При замовленні пам\'ятника доставка по всій Україні — безкоштовно',
+    title: 'Безкоштовно поштою',
+    description: 'Доставка пам\'ятника безкоштовна лише при відправці поштою — службою Delivery',
   },
   {
     icon: 'check-circle',
@@ -42,7 +42,7 @@ const deliverySteps = [
 const faqItems = [
   {
     question: 'Чи дійсно доставка безкоштовна?',
-    answer: 'Так, при замовленні пам\'ятника доставка по всій території України службою Delivery здійснюється безкоштовно. Ви не сплачуєте жодних додаткових коштів за транспортування.',
+    answer: 'Безкоштовною є лише відправка поштою — службою Delivery, по всій території України. У цьому випадку ви не сплачуєте за транспортування.',
   },
   {
     question: 'Як довго чекати на доставку?',
@@ -78,15 +78,15 @@ function closeInquiry() {
       <h1 class="delivery-page__title">
         <span class="delivery-page__accent">Д</span>оставка
       </h1>
-      <p class="delivery-page__sub">Безкоштовна доставка пам'ятників по всій Україні</p>
+      <p class="delivery-page__sub">Доставка пам'ятників по всій Україні. Безкоштовно при відправці поштою</p>
     </div>
 
     <div class="delivery-hero">
       <div class="delivery-hero__content">
-        <div class="delivery-hero__badge">Безкоштовно</div>
+        <div class="delivery-hero__badge">Безкоштовно поштою</div>
         <h2 class="delivery-hero__title">Доставка службою Delivery</h2>
         <p class="delivery-hero__text">
-          При замовленні пам'ятника ми беремо на себе всі витрати на доставку.
+          При відправці пам'ятника поштою ми беремо на себе всі витрати на доставку.
           Ваше замовлення буде надійно запаковане та доставлене у будь-який куточок України.
         </p>
         <BButton variant="primary" size="lg" @click="inquiryOpen = true">
